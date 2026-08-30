@@ -4,9 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Absensi Pengajian Desa Cirebon Timur</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Alpine.js CDN -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- html2pdf CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- html-docx CDN -->
   <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
@@ -15,12 +19,12 @@
       theme: {
         extend: {
           colors: {
-            // Theme 1: Soft Sage
-            sage: { light: '#f4f7f4', primary: '#87a987', dark: '#527952' },
-            // Theme 2: Warm Peach
-            peach: { light: '#fff5f2', primary: '#e8a598', dark: '#b86b5c' },
-            // Theme 3: Soft Lavender
-            lavender: { light: '#f7f5fa', primary: '#b19cd9', dark: '#7851a9' }
+            // Theme 1: Hijau Soft
+            hijau: { light: '#f0fdf4', border: '#bbf7d0', primary: '#10b981', hover: '#059669', badge: '#ecfdf5', text: '#065f46' },
+            // Theme 2: Biru Soft
+            biru: { light: '#f0f9ff', border: '#bae6fd', primary: '#0284c7', hover: '#0369a1', badge: '#f0f9ff', text: '#075985' },
+            // Theme 3: Merah Soft
+            merah: { light: '#fff1f2', border: '#fecdd3', primary: '#f43f5e', hover: '#e11d48', badge: '#fff1f2', text: '#9f1239' }
           }
         }
       }
@@ -28,211 +32,323 @@
   </script>
   <style>
     [x-cloak] { display: none !important; }
+    
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .pdf-container { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; }
+    }
   </style>
 </head>
-<body x-data="appData()" :class="bgClass()" class="min-h-screen transition-colors duration-300 text-gray-800 font-sans">
+<body x-data="appData()" :class="bgClass()" class="min-h-screen w-full flex flex-col transition-colors duration-300 text-gray-800 font-sans antialiased">
 
-  <div x-show="page === 1" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-    <div class="absolute top-6 right-6 flex items-center gap-2 bg-white/80 backdrop-blur p-2 rounded-full shadow-md">
-      <span class="text-xs font-semibold px-2">Tema:</span>
-      <button @click="theme = 'sage'" class="w-6 h-6 rounded-full bg-emerald-400 border-2" :class="theme === 'sage' ? 'border-gray-800' : 'border-transparent'"></button>
-      <button @click="theme = 'peach'" class="w-6 h-6 rounded-full bg-rose-300 border-2" :class="theme === 'peach' ? 'border-gray-800' : 'border-transparent'"></button>
-      <button @click="theme = 'lavender'" class="w-6 h-6 rounded-full bg-purple-300 border-2" :class="theme === 'lavender' ? 'border-gray-800' : 'border-transparent'"></button>
+  <!-- ================= HALAMAN 1 (LANDING / FULLSCREEN) ================= -->
+  <div x-show="page === 1" class="min-h-screen w-full flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <!-- Selector Tema Floating -->
+    <div class="absolute top-6 right-6 flex items-center gap-3 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-white/40 z-20">
+      <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Pilih Tema:</span>
+      <button @click="theme = 'hijau'" title="Tema Hijau" class="w-7 h-7 rounded-full bg-emerald-500 border-2 transition-transform hover:scale-110" :class="theme === 'hijau' ? 'border-gray-900 ring-2 ring-emerald-300' : 'border-white'"></button>
+      <button @click="theme = 'biru'" title="Tema Biru" class="w-7 h-7 rounded-full bg-sky-500 border-2 transition-transform hover:scale-110" :class="theme === 'biru' ? 'border-gray-900 ring-2 ring-sky-300' : 'border-white'"></button>
+      <button @click="theme = 'merah'" title="Tema Merah" class="w-7 h-7 rounded-full bg-rose-500 border-2 transition-transform hover:scale-110" :class="theme === 'merah' ? 'border-gray-900 ring-2 ring-rose-300' : 'border-white'"></button>
     </div>
 
-    <div class="max-w-xl w-full bg-white/90 backdrop-blur p-10 rounded-2xl shadow-xl border border-white/50">
-      <div class="w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center text-white text-3xl shadow-lg" :class="btnClass()">
+    <!-- Main Card Landing -->
+    <div class="max-w-2xl w-full bg-white/90 backdrop-blur-md p-10 md:p-14 rounded-3xl shadow-2xl border border-white/60 text-center transform transition-all duration-300">
+      <div class="w-24 h-24 mx-auto mb-8 rounded-2xl flex items-center justify-center text-white text-4xl shadow-xl transition-all duration-300" :class="btnClass()">
         🕌
       </div>
-      <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-4">Absensi Pengajian Desa Cirebon Timur</h1>
-      <p class="text-gray-600 mb-8">Sistem Pencatatan Laporan Kehadiran & Shodaqoh Jamaah Pengajian Terintegrasi</p>
       
-      <button @click="page = 2" :class="btnClass()" class="w-full py-4 rounded-xl font-semibold text-white shadow-md hover:opacity-90 transition flex items-center justify-center gap-2 text-lg">
-        <span>Selanjutnya</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-4" :class="badgeClass()">
+        Sistem Pelaporan Digital
+      </span>
+
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-gray-900 mb-4 leading-tight">
+        Absensi Pengajian<br>
+        <span class="bg-clip-text text-transparent bg-gradient-to-r" :class="gradientTextClass()">Desa Cirebon Timur</span>
+      </h1>
+      
+      <p class="text-gray-600 text-base md:text-lg mb-10 max-w-md mx-auto leading-relaxed">
+        Aplikasi terpadu rekapitulasi kehadiran jamaah dan shodaqoh pengajian desa & daerah secara rinci, akurat, dan otomatis.
+      </p>
+      
+      <button @click="page = 2" :class="btnClass()" class="w-full py-4 px-8 rounded-2xl font-bold text-white shadow-xl hover:shadow-2xl hover:opacity-95 transition-all duration-300 flex items-center justify-center gap-3 text-lg group">
+        <span>Masuk ke Halaman Laporan</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
         </svg>
       </button>
     </div>
   </div>
 
-  <div x-show="page === 2" x-cloak class="p-4 md:p-8 max-w-7xl mx-auto">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl shadow-sm">
-      <button @click="page = 1" class="text-sm font-semibold flex items-center gap-1 text-gray-600 hover:text-gray-900">
-        ← Kembali ke Beranda
-      </button>
-      
+  <!-- ================= HALAMAN 2 (SISTEM LAPORAN / FULLSCREEN LAYOUT) ================= -->
+  <div x-show="page === 2" x-cloak class="min-h-screen w-full flex flex-col p-4 md:p-8">
+    
+    <!-- Header Navigasi & Toolbar -->
+    <div class="w-full bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-wrap items-center justify-between gap-4 mb-6">
       <div class="flex items-center gap-3">
-        <div class="flex items-center gap-1.5 bg-gray-100 p-1.5 rounded-full">
-          <button @click="theme = 'sage'" class="w-5 h-5 rounded-full bg-emerald-400 border" :class="theme === 'sage' ? 'border-black' : 'border-transparent'"></button>
-          <button @click="theme = 'peach'" class="w-5 h-5 rounded-full bg-rose-300 border" :class="theme === 'peach' ? 'border-black' : 'border-transparent'"></button>
-          <button @click="theme = 'lavender'" class="w-5 h-5 rounded-full bg-purple-300 border" :class="theme === 'lavender' ? 'border-black' : 'border-transparent'"></button>
-        </div>
+        <button @click="page = 1" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Kembali ke Beranda
+        </button>
+        <span class="text-xs font-bold px-3 py-1 rounded-full uppercase" :class="badgeClass()">
+          Status: Tersimpan Otomatis
+        </span>
+      </div>
+
+      <!-- Selector Tema Quick Access -->
+      <div class="flex items-center gap-2 bg-gray-100/80 p-1.5 rounded-xl border border-gray-200">
+        <span class="text-xs font-bold text-gray-500 px-2">Tema:</span>
+        <button @click="theme = 'hijau'" title="Hijau Soft" class="w-6 h-6 rounded-lg bg-emerald-500 border-2" :class="theme === 'hijau' ? 'border-gray-900' : 'border-transparent'"></button>
+        <button @click="theme = 'biru'" title="Biru Soft" class="w-6 h-6 rounded-lg bg-sky-500 border-2" :class="theme === 'biru' ? 'border-gray-900' : 'border-transparent'"></button>
+        <button @click="theme = 'merah'" title="Merah Soft" class="w-6 h-6 rounded-lg bg-rose-500 border-2" :class="theme === 'merah' ? 'border-gray-900' : 'border-transparent'"></button>
       </div>
     </div>
 
-    <div class="bg-white p-6 rounded-2xl shadow-sm mb-6 border border-gray-100">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- Control Panel / Filter & Kategori -->
+    <div class="w-full bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Pilihan Jenis Pengajian -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Jenis Pengajian</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button @click="jenisPengajian = 'Pengajian Desa'" :class="jenisPengajian === 'Pengajian Desa' ? btnClass() + ' text-white' : 'bg-gray-100 text-gray-700'" class="py-2.5 px-3 rounded-lg text-sm font-medium transition">
+          <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
+            <button @click="jenisPengajian = 'Pengajian Desa'" :class="jenisPengajian === 'Pengajian Desa' ? btnClass() + ' text-white shadow-md' : 'text-gray-700 hover:bg-gray-200'" class="py-2.5 px-3 rounded-lg text-sm font-bold transition duration-200">
               Pengajian Desa
             </button>
-            <button @click="jenisPengajian = 'Pengajian Daerah'" :class="jenisPengajian === 'Pengajian Daerah' ? btnClass() + ' text-white' : 'bg-gray-100 text-gray-700'" class="py-2.5 px-3 rounded-lg text-sm font-medium transition">
+            <button @click="jenisPengajian = 'Pengajian Daerah'" :class="jenisPengajian === 'Pengajian Daerah' ? btnClass() + ' text-white shadow-md' : 'text-gray-700 hover:bg-gray-200'" class="py-2.5 px-3 rounded-lg text-sm font-bold transition duration-200">
               Pengajian Daerah
             </button>
           </div>
         </div>
 
+        <!-- Dropdown Bulan -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Bulan Laporan</label>
-          <select x-model="selectedBulan" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:outline-none">
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Pilih Bulan Laporan</label>
+          <select x-model="selectedBulan" class="w-full bg-gray-50 border border-gray-300 text-gray-900 font-semibold text-sm rounded-xl p-3 focus:ring-2 focus:outline-none transition">
             <template x-for="b in bulanList" :key="b">
               <option :value="b" x-text="b"></option>
             </template>
           </select>
         </div>
 
+        <!-- Dropdown Filter Kelompok -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Filter Kelompok</label>
-          <select x-model="selectedKelompok" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:outline-none">
-            <option value="Semua">Semua Kelompok</option>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Filter Kelompok Tampilan</label>
+          <select x-model="selectedKelompok" class="w-full bg-gray-50 border border-gray-300 text-gray-900 font-semibold text-sm rounded-xl p-3 focus:ring-2 focus:outline-none transition">
+            <option value="Semua">Tampilkan Semua Kelompok</option>
             <template x-for="k in kelompokList" :key="k">
               <option :value="k" x-text="k"></option>
             </template>
           </select>
         </div>
+
       </div>
     </div>
 
-    <div id="export-area" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-6">
-      <div class="text-center mb-6 pb-4 border-b border-gray-200">
-        <h2 class="text-2xl font-bold text-gray-800">LAPORAN ABSENSI & SHODAQOH</h2>
-        <h3 class="text-lg font-semibold text-gray-600" x-text="jenisPengajian + ' - Desa Cirebon Timur'"></h3>
-        <p class="text-sm text-gray-500">Periode Bulan: <span class="font-medium text-gray-800" x-text="selectedBulan"></span></p>
-      </div>
+    <!-- Main Content Area: Laporan Table & Global Shodaqoh -->
+    <div id="export-area" class="pdf-container w-full bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 mb-6 flex-1 flex flex-col justify-between">
+      
+      <div>
+        <!-- Kop Laporan -->
+        <div class="text-center mb-8 pb-6 border-b-2 border-gray-100">
+          <h2 class="text-2xl md:text-3xl font-black text-gray-900 tracking-tight uppercase mb-1">LAPORAN ABSENSI & SHODAQOH LEMPARAN</h2>
+          <h3 class="text-lg font-bold" :class="textAccentClass()" x-text="jenisPengajian + ' - Desa Cirebon Timur'"></h3>
+          <p class="text-sm font-medium text-gray-500 mt-1">Periode Bulan: <span class="font-bold text-gray-800" x-text="selectedBulan"></span></p>
+        </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-600">
-              <th class="p-3 border-r">Kelompok</th>
-              <th class="p-3 text-center border-r">Laki-Laki</th>
-              <th class="p-3 text-center border-r">Perempuan</th>
-              <th class="p-3 text-center border-r bg-gray-100">Total Jamaah</th>
-              <th class="p-3 text-center border-r">Izin</th>
-              <th class="p-3 text-center border-r">Shodaqoh 1 (Rp)</th>
-              <th class="p-3 text-center border-r">Shodaqoh 2 (Rp)</th>
-              <th class="p-3 text-center border-r">Shodaqoh 3 (Rp)</th>
-              <th class="p-3 text-center bg-gray-100">Total Shodaqoh</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template x-for="(row, index) in filteredRows" :key="row.kelompok">
-              <tr class="border-b hover:bg-gray-50/50">
-                <td class="p-3 font-semibold text-gray-700 border-r" x-text="row.kelompok"></td>
-                <td class="p-2 border-r">
-                  <input type="number" min="0" x-model.number="row.laki" class="w-20 mx-auto block text-center p-1.5 border rounded focus:ring-1">
-                </td>
-                <td class="p-2 border-r">
-                  <input type="number" min="0" x-model.number="row.perempuan" class="w-20 mx-auto block text-center p-1.5 border rounded focus:ring-1">
-                </td>
-                <td class="p-3 text-center font-bold border-r bg-gray-50" x-text="row.laki + row.perempuan"></td>
-                <td class="p-2 border-r">
-                  <input type="number" min="0" x-model.number="row.izin" class="w-20 mx-auto block text-center p-1.5 border rounded focus:ring-1">
-                </td>
-                <td class="p-2 border-r">
-                  <input type="number" min="0" x-model.number="row.shodaqoh1" class="w-28 mx-auto block text-right p-1.5 border rounded focus:ring-1">
-                </td>
-                <td class="p-2 border-r">
-                  <input type="number" min="0" x-model.number="row.shodaqoh2" class="w-28 mx-auto block text-right p-1.5 border rounded focus:ring-1">
-                </td>
-                <td class="p-2 border-r">
-                  <input type="number" min="0" x-model.number="row.shodaqoh3" class="w-28 mx-auto block text-right p-1.5 border rounded focus:ring-1">
-                </td>
-                <td class="p-3 text-right font-bold bg-gray-50" x-text="formatRupiah(row.shodaqoh1 + row.shodaqoh2 + row.shodaqoh3)"></td>
+        <!-- TABEL ABSENSI KELOMPOK -->
+        <div class="overflow-x-auto mb-8">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-gray-600 mb-3 flex items-center gap-2">
+            <span>📋</span> Data Kehadiran Per Kelompok
+          </h4>
+          <table class="w-full text-sm text-left border-collapse border border-gray-200 rounded-lg overflow-hidden">
+            <thead>
+              <tr class="bg-gray-100 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-700">
+                <th class="p-3.5 border-r border-gray-200">Nama Kelompok</th>
+                <th class="p-3.5 text-center border-r border-gray-200 w-32">Jumlah Laki-Laki</th>
+                <th class="p-3.5 text-center border-r border-gray-200 w-32">Jumlah Perempuan</th>
+                <th class="p-3.5 text-center border-r border-gray-200 bg-gray-200/60 font-black text-gray-800 w-36">Total Jamaah</th>
+                <th class="p-3.5 text-center w-32">Jumlah Izin</th>
               </tr>
-            </template>
-          </tbody>
-          <tfoot>
-            <tr class="bg-gray-100/80 font-bold border-t-2 border-gray-300">
-              <td class="p-3 border-r">TOTAL GLOBAL</td>
-              <td class="p-3 text-center border-r" x-text="totalLaki"></td>
-              <td class="p-3 text-center border-r" x-text="totalPerempuan"></td>
-              <td class="p-3 text-center border-r bg-gray-200" x-text="totalLaki + totalPerempuan"></td>
-              <td class="p-3 text-center border-r" x-text="totalIzin"></td>
-              <td class="p-3 text-right border-r" x-text="formatRupiah(totalShodaqoh1)"></td>
-              <td class="p-3 text-right border-r" x-text="formatRupiah(totalShodaqoh2)"></td>
-              <td class="p-3 text-right border-r" x-text="formatRupiah(totalShodaqoh3)"></td>
-              <td class="p-3 text-right bg-gray-200 text-gray-900" x-text="formatRupiah(totalSemuaShodaqoh)"></td>
-            </tr>
-          </tfoot>
-        </table>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <template x-for="row in filteredRows" :key="row.kelompok">
+                <tr class="hover:bg-gray-50/80 transition">
+                  <td class="p-3.5 font-bold text-gray-800 border-r border-gray-200" x-text="row.kelompok"></td>
+                  <td class="p-2 border-r border-gray-200">
+                    <input type="number" min="0" x-model.number="row.laki" class="w-full text-center p-2 border border-gray-300 rounded-lg font-semibold focus:ring-2 focus:outline-none transition">
+                  </td>
+                  <td class="p-2 border-r border-gray-200">
+                    <input type="number" min="0" x-model.number="row.perempuan" class="w-28 mx-auto block text-center p-2 border border-gray-300 rounded-lg font-semibold focus:ring-2 focus:outline-none transition">
+                  </td>
+                  <td class="p-3.5 text-center font-black border-r border-gray-200 bg-gray-50/80 text-gray-900 text-base" x-text="row.laki + row.perempuan"></td>
+                  <td class="p-2">
+                    <input type="number" min="0" x-model.number="row.izin" class="w-28 mx-auto block text-center p-2 border border-gray-300 rounded-lg font-semibold focus:ring-2 focus:outline-none transition">
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+            <tfoot>
+              <tr class="bg-gray-100 font-extrabold border-t-2 border-gray-300 text-gray-900">
+                <td class="p-3.5 border-r border-gray-200">TOTAL GLOBAL ABSENSI</td>
+                <td class="p-3.5 text-center border-r border-gray-200 text-base" x-text="totalLaki"></td>
+                <td class="p-3.5 text-center border-r border-gray-200 text-base" x-text="totalPerempuan"></td>
+                <td class="p-3.5 text-center border-r border-gray-200 bg-gray-200 text-lg font-black" x-text="totalLaki + totalPerempuan"></td>
+                <td class="p-3.5 text-center text-base" x-text="totalIzin"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- REKAPITULASI SHODAQOH LEMPARAN (GLOBAL) -->
+        <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 mb-6">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-gray-700 mb-4 flex items-center gap-2">
+            <span>💰</span> Input Shodaqoh Lemparan (Langsung Global)
+          </h4>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jumlah Shodaqoh 1 (Rp)</label>
+              <input type="number" min="0" x-model.number="currentShodaqoh.shodaqoh1" class="w-full text-right p-2.5 border border-gray-300 rounded-lg font-bold text-gray-800 text-lg focus:ring-2 focus:outline-none">
+              <p class="text-xs text-gray-400 mt-1 text-right" x-text="formatRupiah(currentShodaqoh.shodaqoh1)"></p>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jumlah Shodaqoh 2 (Rp)</label>
+              <input type="number" min="0" x-model.number="currentShodaqoh.shodaqoh2" class="w-full text-right p-2.5 border border-gray-300 rounded-lg font-bold text-gray-800 text-lg focus:ring-2 focus:outline-none">
+              <p class="text-xs text-gray-400 mt-1 text-right" x-text="formatRupiah(currentShodaqoh.shodaqoh2)"></p>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jumlah Shodaqoh 3 (Rp)</label>
+              <input type="number" min="0" x-model.number="currentShodaqoh.shodaqoh3" class="w-full text-right p-2.5 border border-gray-300 rounded-lg font-bold text-gray-800 text-lg focus:ring-2 focus:outline-none">
+              <p class="text-xs text-gray-400 mt-1 text-right" x-text="formatRupiah(currentShodaqoh.shodaqoh3)"></p>
+            </div>
+          </div>
+
+          <!-- Total Akhir Shodaqoh -->
+          <div class="p-5 rounded-xl border text-white flex flex-wrap items-center justify-between gap-4 shadow-lg transition-all" :class="btnClass()">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider opacity-90 block">TOTAL SEMUA JUMLAH SHODAQOH</span>
+              <span class="text-xs opacity-75">Hasil penjumlahan otomatis (Shodaqoh 1 + 2 + 3)</span>
+            </div>
+            <div class="text-2xl md:text-3xl font-black tracking-tight" x-text="formatRupiah(totalSemuaShodaqoh)"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Tanda Tangan untuk Cetak -->
+      <div class="hidden print:flex justify-between items-end mt-12 pt-8 border-t border-gray-300 text-center text-xs font-semibold">
+        <div>
+          <p>Ketua Pengajian</p>
+          <div class="h-16"></div>
+          <p>( ____________________ )</p>
+        </div>
+        <div>
+          <p>Cirebon Timur, ......................... 20...</p>
+          <p>Bendahara / Sekretaris</p>
+          <div class="h-16"></div>
+          <p>( ____________________ )</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Floating Action Toolbar (Ekspor PDF & Word) -->
+    <div class="w-full bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-md border border-gray-100 flex flex-wrap items-center justify-between gap-4 no-print">
+      <div class="text-xs font-medium text-gray-500">
+        💡 Data tersimpan otomatis di peramban (Local Storage).
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <button @click="exportPDF()" class="px-6 py-3 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Simpan sebagai PDF
+        </button>
+
+        <button @click="exportWord()" class="px-6 py-3 rounded-xl font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Simpan sebagai Word
+        </button>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-end gap-3">
-      <button @click="exportPDF()" class="px-5 py-2.5 rounded-xl font-medium bg-red-600 text-white hover:bg-red-700 transition shadow-sm flex items-center gap-2">
-        📄 Ekspor PDF
-      </button>
-      <button @click="exportWord()" class="px-5 py-2.5 rounded-xl font-medium bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
-        📝 Ekspor Word
-      </button>
-    </div>
   </div>
 
+  <!-- JavaScript Logic App -->
   <script>
     function appData() {
       return {
         page: 1,
-        theme: 'sage',
+        theme: 'hijau',
         jenisPengajian: 'Pengajian Desa',
         selectedBulan: 'Januari',
         selectedKelompok: 'Semua',
         bulanList: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
         kelompokList: ['Sindang Laut', 'Baitul Ihsan', 'Cikulak', 'Babakan', 'Bojong Negara', 'Losari'],
-        reports: {},
+        
+        absensiData: {},
+        shodaqohData: {},
 
         init() {
-          // Inisialisasi struktur data
-          const savedData = localStorage.getItem('absensi_pengajian_data');
-          if (savedData) {
-            this.reports = JSON.parse(savedData);
+          const savedAbsensi = localStorage.getItem('absensi_pengajian_v2');
+          const savedShodaqoh = localStorage.getItem('shodaqoh_pengajian_v2');
+
+          if (savedAbsensi && savedShodaqoh) {
+            this.absensiData = JSON.parse(savedAbsensi);
+            this.shodaqohData = JSON.parse(savedShodaqoh);
           } else {
             this.initDefaultData();
           }
 
-          // Watcher untuk simpan otomatis ke LocalStorage saat data berubah
-          this.$watch('reports', (val) => {
-            localStorage.setItem('absensi_pengajian_data', JSON.stringify(val));
+          this.$watch('absensiData', (val) => {
+            localStorage.setItem('absensi_pengajian_v2', JSON.stringify(val));
+          }, { deep: true });
+
+          this.$watch('shodaqohData', (val) => {
+            localStorage.setItem('shodaqoh_pengajian_v2', JSON.stringify(val));
           }, { deep: true });
         },
 
         initDefaultData() {
-          const defaultReports = {};
+          const absensi = {};
+          const shodaqoh = {};
+
           ['Pengajian Desa', 'Pengajian Daerah'].forEach(j => {
-            defaultReports[j] = {};
+            absensi[j] = {};
+            shodaqoh[j] = {};
             this.bulanList.forEach(b => {
-              defaultReports[j][b] = this.kelompokList.map(k => ({
+              absensi[j][b] = this.kelompokList.map(k => ({
                 kelompok: k,
                 laki: 0,
                 perempuan: 0,
-                izin: 0,
+                izin: 0
+              }));
+
+              shodaqoh[j][b] = {
                 shodaqoh1: 0,
                 shodaqoh2: 0,
                 shodaqoh3: 0
-              }));
+              };
             });
           });
-          this.reports = defaultReports;
+
+          this.absensiData = absensi;
+          this.shodaqohData = shodaqoh;
         },
 
         get currentRows() {
-          if (!this.reports[this.jenisPengajian] || !this.reports[this.jenisPengajian][this.selectedBulan]) {
+          if (!this.absensiData[this.jenisPengajian] || !this.absensiData[this.jenisPengajian][this.selectedBulan]) {
             return [];
           }
-          return this.reports[this.jenisPengajian][this.selectedBulan];
+          return this.absensiData[this.jenisPengajian][this.selectedBulan];
         },
 
         get filteredRows() {
@@ -242,48 +358,73 @@
           return this.currentRows.filter(r => r.kelompok === this.selectedKelompok);
         },
 
-        // Kalkulasi Otomatis Global
+        get currentShodaqoh() {
+          if (!this.shodaqohData[this.jenisPengajian] || !this.shodaqohData[this.jenisPengajian][this.selectedBulan]) {
+            return { shodaqoh1: 0, shodaqoh2: 0, shodaqoh3: 0 };
+          }
+          return this.shodaqohData[this.jenisPengajian][this.selectedBulan];
+        },
+
         get totalLaki() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.laki) || 0), 0); },
         get totalPerempuan() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.perempuan) || 0), 0); },
         get totalIzin() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.izin) || 0), 0); },
-        get totalShodaqoh1() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.shodaqoh1) || 0), 0); },
-        get totalShodaqoh2() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.shodaqoh2) || 0), 0); },
-        get totalShodaqoh3() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.shodaqoh3) || 0), 0); },
-        get totalSemuaShodaqoh() { return this.totalShodaqoh1 + this.totalShodaqoh2 + this.totalShodaqoh3; },
 
-        // Helper Styling
+        get totalSemuaShodaqoh() {
+          const s = this.currentShodaqoh;
+          return (Number(s.shodaqoh1) || 0) + (Number(s.shodaqoh2) || 0) + (Number(s.shodaqoh3) || 0);
+        },
+
         bgClass() {
           return {
-            'sage': 'bg-sage-light',
-            'peach': 'bg-peach-light',
-            'lavender': 'bg-lavender-light'
+            'hijau': 'bg-hijau-light',
+            'biru': 'bg-biru-light',
+            'merah': 'bg-merah-light'
           }[this.theme];
         },
         btnClass() {
           return {
-            'sage': 'bg-sage-primary hover:bg-sage-dark',
-            'peach': 'bg-peach-primary hover:bg-peach-dark',
-            'lavender': 'bg-lavender-primary hover:bg-lavender-dark'
+            'hijau': 'bg-hijau-primary hover:bg-hijau-hover',
+            'biru': 'bg-biru-primary hover:bg-biru-hover',
+            'merah': 'bg-merah-primary hover:bg-merah-hover'
+          }[this.theme];
+        },
+        badgeClass() {
+          return {
+            'hijau': 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+            'biru': 'bg-sky-100 text-sky-800 border border-sky-200',
+            'merah': 'bg-rose-100 text-rose-800 border border-rose-200'
+          }[this.theme];
+        },
+        gradientTextClass() {
+          return {
+            'hijau': 'from-emerald-600 to-teal-800',
+            'biru': 'from-sky-600 to-indigo-800',
+            'merah': 'from-rose-600 to-red-800'
+          }[this.theme];
+        },
+        textAccentClass() {
+          return {
+            'hijau': 'text-emerald-700',
+            'biru': 'text-sky-700',
+            'merah': 'text-rose-700'
           }[this.theme];
         },
         formatRupiah(num) {
           return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num || 0);
         },
 
-        // Fungsi Ekspor PDF
         exportPDF() {
           const element = document.getElementById('export-area');
           const opt = {
-            margin:       0.5,
+            margin:       [0.4, 0.4, 0.4, 0.4],
             filename:     `Laporan_${this.jenisPengajian}_${this.selectedBulan}.pdf`,
             image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2 },
-            jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' }
           };
           html2pdf().set(opt).from(element).save();
         },
 
-        // Fungsi Ekspor Word
         exportWord() {
           const content = document.getElementById('export-area').innerHTML;
           const html = `
@@ -292,9 +433,13 @@
               <head>
                 <meta charset="utf-8">
                 <style>
-                  table { border-collapse: collapse; width: 100%; }
+                  body { font-family: Arial, sans-serif; }
+                  table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
                   th, td { border: 1px solid #000; padding: 8px; text-align: center; }
                   th { background-color: #f2f2f2; }
+                  .text-left { text-align: left; }
+                  .text-right { text-align: right; }
+                  input { border: none; font-weight: bold; }
                 </style>
               </head>
               <body>${content}</body>
