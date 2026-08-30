@@ -1,705 +1,620 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Absensi Pengajian - Generus Cirebon Timur</title>
-  
-  <!-- Library Pendukung Export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <style>
-    /* VARIABLES & TEMA */
-    :root {
-      --bg-main: #f8fafc;
-      --bg-card: #ffffff;
-      --text-primary: #1e293b;
-      --text-secondary: #64748b;
-      --border-color: #e2e8f0;
-
-      /* Default Theme: Biru Profesional */
-      --primary-color: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-    }
-
-    /* TEMA PILIHAN */
-    body[data-theme="biru"] {
-      --primary-color: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-    }
-
-    body[data-theme="hijau"] {
-      --primary-color: #059669;
-      --primary-hover: #047857;
-      --primary-light: #ecfdf5;
-    }
-
-    body[data-theme="merah"] {
-      --primary-color: #dc2626;
-      --primary-hover: #b91c1c;
-      --primary-light: #fef2f2;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      min-height: 100vh;
-      transition: background-color 0.3s, color 0.3s;
-    }
-
-    /* HALAMAN 1: LANDING PAGE MINIMALIS */
-    #page-1 {
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 2rem;
-      background: var(--bg-card);
-    }
-
-    .brand-badge {
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--primary-color);
-      background: var(--primary-light);
-      padding: 6px 16px;
-      border-radius: 20px;
-      margin-bottom: 1rem;
-    }
-
-    #page-1 h1 {
-      font-size: 2.5rem;
-      color: var(--text-primary);
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-    }
-
-    #page-1 p {
-      color: var(--text-secondary);
-      margin-bottom: 2rem;
-      font-size: 1.1rem;
-    }
-
-    .btn-primary {
-      background: var(--primary-color);
-      color: #ffffff;
-      font-weight: 600;
-      padding: 0.85rem 2rem;
-      font-size: 1rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-      transition: all 0.2s;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    /* HALAMAN 2: DASHBOARD UTAMA */
-    #page-2 {
-      display: none;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 2rem 1.5rem;
-    }
-
-    /* HEADER & TEMA SWITCHER */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .theme-switcher {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--bg-card);
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-    }
-
-    .theme-switcher span {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .theme-btn {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      cursor: pointer;
-      box-shadow: 0 0 0 1px var(--border-color);
-    }
-
-    .theme-btn.blue { background-color: #2563eb; }
-    .theme-btn.green { background-color: #059669; }
-    .theme-btn.red { background-color: #dc2626; }
-
-    /* CARD STYLING */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-    }
-
-    /* TAB NAVIGATION */
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 1.5rem;
-    }
-
-    .tab-btn {
-      padding: 0.75rem 1.5rem;
-      border: none;
-      background: none;
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: 0.2s;
-    }
-
-    .tab-btn.active {
-      color: var(--primary-color);
-      border-bottom-color: var(--primary-color);
-    }
-
-    /* FORM & INPUT */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .form-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    select, input {
-      padding: 0.6rem 0.8rem;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-main);
-      color: var(--text-primary);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    select:focus, input:focus {
-      border-color: var(--primary-color);
-    }
-
-    /* TABEL MINIMALIS */
-    .table-container {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 0.9rem;
-    }
-
-    th {
-      background: var(--bg-main);
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    /* STATISTIK & SUMMARY */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 1rem;
-    }
-
-    .stat-box {
-      background: var(--bg-main);
-      padding: 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-    }
-
-    .stat-box label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-
-    .stat-box .val {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-top: 0.2rem;
-    }
-
-    .stat-box.highlight .val {
-      color: var(--primary-color);
-    }
-
-    /* FOOTER WATERMARK */
-    .report-footer {
-      text-align: center;
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    /* EXPORT BUTTONS */
-    .action-bar {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-top: 1.5rem;
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      padding: 0.6rem 1.2rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-main);
-    }
-
-    /* KHUSUS AREA EXPORT AGAR BERSIH */
-    #export-area {
-      background: #ffffff;
-      padding: 1.5rem;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-    }
-  </style>
-</head>
-<body data-theme="biru">
-
-  <!-- HALAMAN 1 -->
-  <div id="page-1">
-    <div class="brand-badge">by Generus Cirebon Timur</div>
-    <h1>Absensi Pengajian</h1>
-    <p>Sistem Laporan Rekapitulasi Kehadiran & Shodaqoh</p>
-    <button class="btn-primary" onclick="goToPage2()">Selanjutnya &rarr;</button>
-  </div>
-
-  <!-- HALAMAN 2 -->
-  <div id="page-2">
-    
-    <!-- BAR TEMA & OPSI -->
-    <div class="top-bar">
-      <div>
-        <h2 style="font-size: 1.4rem; color: var(--text-primary);">Dashboard Laporan</h2>
-        <p style="font-size: 0.85rem; color: var(--text-secondary);">Organisasi Generus Cirebon Timur</p>
-      </div>
-      
-      <!-- PILIHAN TEMA -->
-      <div class="theme-switcher">
-        <span>Tema:</span>
-        <div class="theme-btn blue" onclick="setTheme('biru')" title="Tema Biru"></div>
-        <div class="theme-btn green" onclick="setTheme('hijau')" title="Tema Hijau"></div>
-        <div class="theme-btn red" onclick="setTheme('merah')" title="Tema Merah"></div>
-      </div>
-    </div>
-
-    <!-- TABS JENIS PENGAJIAN -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchPengajian('desa')">Pengajian Desa</button>
-      <button class="tab-btn" onclick="switchPengajian('daerah')">Pengajian Daerah</button>
-    </div>
-
-    <!-- AREA DOKUMEN / LAPORAN -->
-    <div id="export-area">
-      
-      <!-- HEADER LAPORAN -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color); padding-bottom: 1rem;">
-        <div>
-          <h2 id="report-title" style="color: var(--primary-color); font-size: 1.3rem;">Laporan Absensi Pengajian Desa</h2>
-          <p style="font-size: 0.85rem; color: var(--text-secondary);">Rekapitulasi Kehadiran dan Shodaqoh Global</p>
-        </div>
-        <div style="text-align: right;">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">STATUS: TERVERIFIKASI</span>
-        </div>
-      </div>
-
-      <!-- DROPDOWN FILTER & FORM INPUT -->
-      <div class="card" style="box-shadow: none; background: var(--bg-main);">
-        <div class="form-grid" style="margin-bottom: 1rem;">
-          <div class="form-group">
-            <label>Bulan Laporan</label>
-            <select id="select-bulan" onchange="renderData()">
-              <option value="Januari">Januari</option>
-              <option value="Februari">Februari</option>
-              <option value="Maret">Maret</option>
-              <option value="April">April</option>
-              <option value="Mei">Mei</option>
-              <option value="Juni">Juni</option>
-              <option value="Juli">Juli</option>
-              <option value="Agustus">Agustus</option>
-              <option value="September">September</option>
-              <option value="Oktober">Oktober</option>
-              <option value="November">November</option>
-              <option value="Desember">Desember</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Pilih Kelompok (Edit Data)</label>
-            <select id="select-kelompok" onchange="loadFormKelompok()">
-              <option value="Sindang Laut">Sindang Laut</option>
-              <option value="Baitul Ihsan">Baitul Ihsan</option>
-              <option value="Cikulak">Cikulak</option>
-              <option value="Babakan">Babakan</option>
-              <option value="Bojong Negara">Bojong Negara</option>
-              <option value="Losari">Losari</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Jumlah Laki-Laki</label>
-            <input type="number" id="input-lk" min="0" value="0" oninput="saveCurrentKelompok()">
-          </div>
-          <div class="form-group">
-            <label>Jumlah Perempuan</label>
-            <input type="number" id="input-pr" min="0" value="0" oninput="saveCurrentKelompok()">
-          </div>
-          <div class="form-group">
-            <label>Jumlah Izin</label>
-            <input type="number" id="input-izin" min="0" value="0" oninput="saveCurrentKelompok()">
-          </div>
-        </div>
-      </div>
-
-      <!-- TABEL DAFTAR KELOMPOK -->
-      <div class="table-container" style="margin-bottom: 1.5rem;">
-        <table>
-          <thead>
-            <tr>
-              <th>Nama Kelompok</th>
-              <th>Laki-Laki</th>
-              <th>Perempuan</th>
-              <th>Total Kehadiran</th>
-              <th>Izin</th>
-            </tr>
-          </thead>
-          <tbody id="table-body">
-            <!-- Render Otomatis -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- INPUT SHODAQOH GLOBAL -->
-      <div style="margin-bottom: 1.5rem;">
-        <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem;">INPUT SHODAQOH GLOBAL (LEMPARAN)</h4>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Shodaqoh 1 (Rp)</label>
-            <input type="number" id="shodaqoh-1" min="0" value="0" oninput="saveShodaqoh()">
-          </div>
-          <div class="form-group">
-            <label>Shodaqoh 2 (Rp)</label>
-            <input type="number" id="shodaqoh-2" min="0" value="0" oninput="saveShodaqoh()">
-          </div>
-          <div class="form-group">
-            <label>Shodaqoh 3 (Rp)</label>
-            <input type="number" id="shodaqoh-3" min="0" value="0" oninput="saveShodaqoh()">
-          </div>
-        </div>
-      </div>
-
-      <!-- TOTAL KESELURUHAN (SUMMARY) -->
-      <div>
-        <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem;">AKUMULASI TOTAL</h4>
-        <div class="summary-grid">
-          <div class="stat-box">
-            <label>Total Laki-Laki</label>
-            <div class="val" id="total-lk">0</div>
-          </div>
-          <div class="stat-box">
-            <label>Total Perempuan</label>
-            <div class="val" id="total-pr">0</div>
-          </div>
-          <div class="stat-box highlight">
-            <label>Total Kehadiran</label>
-            <div class="val" id="total-jemaah">0</div>
-          </div>
-          <div class="stat-box">
-            <label>Total Izin</label>
-            <div class="val" id="total-izin">0</div>
-          </div>
-          <div class="stat-box highlight" style="grid-column: span 2;">
-            <label>Total Shodaqoh Global</label>
-            <div class="val" id="total-shodaqoh">Rp 0</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- WATERMARK / FOOTER ORGANISASI -->
-      <div class="report-footer">
-        Laporan Absensi Pengajian &bull; by Generus Cirebon Timur
-      </div>
-
-    </div>
-
-    <!-- TOMBOL EKSPOR LAPORAN -->
-    <div class="action-bar">
-      <button class="btn-primary" onclick="exportPDF()">Download PDF</button>
-      <button class="btn-secondary" onclick="exportWord()">Download Word</button>
-      <button class="btn-secondary" onclick="exportJPG()">Download JPG</button>
-    </div>
-
-  </div>
-
-  <script>
-    const kelompokList = ["Sindang Laut", "Baitul Ihsan", "Cikulak", "Babakan", "Bojong Negara", "Losari"];
-    let currentJenis = "desa";
-
-    // Struct Data Default
-    let appData = JSON.parse(localStorage.getItem('absensiGenerusData')) || {
-      desa: {},
-      daerah: {}
-    };
-
-    function initData() {
-      ["desa", "daerah"].forEach(jenis => {
-        if (!appData[jenis]) appData[jenis] = {};
-        const bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        
-        bulanList.forEach(bln => {
-          if (!appData[jenis][bln]) {
-            appData[jenis][bln] = {
-              kelompok: {},
-              shodaqoh: { s1: 0, s2: 0, s3: 0 }
-            };
-            kelompokList.forEach(k => {
-              appData[jenis][bln].kelompok[k] = { lk: 0, pr: 0, izin: 0 };
-            });
-          }
-        });
-      });
-      saveToStorage();
-    }
-
-    function setTheme(themeName) {
-      document.body.setAttribute('data-theme', themeName);
-      localStorage.setItem('selectedTheme', themeName);
-    }
-
-    // Load saved theme
-    const savedTheme = localStorage.getItem('selectedTheme') || 'biru';
-    setTheme(savedTheme);
-
-    function saveToStorage() {
-      localStorage.setItem('absensiGenerusData', JSON.stringify(appData));
-    }
-
-    function goToPage2() {
-      document.getElementById('page-1').style.display = 'none';
-      document.getElementById('page-2').style.display = 'block';
-      renderData();
-    }
-
-    function switchPengajian(jenis) {
-      currentJenis = jenis;
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-      document.getElementById('report-title').innerText = `Laporan Absensi Pengajian ${jenis.toUpperCase()}`;
-      renderData();
-    }
-
-    function saveCurrentKelompok() {
-      const bln = document.getElementById('select-bulan').value;
-      const kel = document.getElementById('select-kelompok').value;
-
-      const lk = parseInt(document.getElementById('input-lk').value) || 0;
-      const pr = parseInt(document.getElementById('input-pr').value) || 0;
-      const izin = parseInt(document.getElementById('input-izin').value) || 0;
-
-      appData[currentJenis][bln].kelompok[kel] = { lk, pr, izin };
-      saveToStorage();
-      renderData();
-    }
-
-    function saveShodaqoh() {
-      const bln = document.getElementById('select-bulan').value;
-      const s1 = parseFloat(document.getElementById('shodaqoh-1').value) || 0;
-      const s2 = parseFloat(document.getElementById('shodaqoh-2').value) || 0;
-      const s3 = parseFloat(document.getElementById('shodaqoh-3').value) || 0;
-
-      appData[currentJenis][bln].shodaqoh = { s1, s2, s3 };
-      saveToStorage();
-      renderData();
-    }
-
-    function loadFormKelompok() {
-      const bln = document.getElementById('select-bulan').value;
-      const kel = document.getElementById('select-kelompok').value;
-      const data = appData[currentJenis][bln].kelompok[kel];
-
-      document.getElementById('input-lk').value = data.lk;
-      document.getElementById('input-pr').value = data.pr;
-      document.getElementById('input-izin').value = data.izin;
-    }
-
-    function renderData() {
-      const bln = document.getElementById('select-bulan').value;
-      const currentMonthData = appData[currentJenis][bln];
-      
-      loadFormKelompok();
-
-      const tbody = document.getElementById('table-body');
-      tbody.innerHTML = '';
-
-      let totalLk = 0, totalPr = 0, totalIzin = 0;
-
-      kelompokList.forEach(k => {
-        const d = currentMonthData.kelompok[k];
-        const sum = d.lk + d.pr;
-        
-        totalLk += d.lk;
-        totalPr += d.pr;
-        totalIzin += d.izin;
-
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${k}</strong></td>
-            <td>${d.lk}</td>
-            <td>${d.pr}</td>
-            <td><strong>${sum}</strong></td>
-            <td>${d.izin}</td>
-          </tr>
-        `;
-      });
-
-      document.getElementById('shodaqoh-1').value = currentMonthData.shodaqoh.s1;
-      document.getElementById('shodaqoh-2').value = currentMonthData.shodaqoh.s2;
-      document.getElementById('shodaqoh-3').value = currentMonthData.shodaqoh.s3;
-
-      const totalShodaqoh = currentMonthData.shodaqoh.s1 + currentMonthData.shodaqoh.s2 + currentMonthData.shodaqoh.s3;
-
-      document.getElementById('total-lk').innerText = totalLk;
-      document.getElementById('total-pr').innerText = totalPr;
-      document.getElementById('total-jemaah').innerText = totalLk + totalPr;
-      document.getElementById('total-izin').innerText = totalIzin;
-      document.getElementById('total-shodaqoh').innerText = 'Rp ' + totalShodaqoh.toLocaleString('id-ID');
-    }
-
-    // EXPORT DOKUMEN
-    function exportPDF() {
-      const { jsPDF } = window.jspdf;
-      const element = document.getElementById('export-area');
-
-      html2canvas(element, { scale: 2 }).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const imgWidth = 210; 
-        const pageHeight = 295; 
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        let heightLeft = imgHeight;
-        let position = 0;
-
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-
-        while (heightLeft >= 0) {
-          position = heightLeft - imgHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-          heightLeft -= pageHeight;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Absensi Pengajian Desa Cirebon Timur</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas untuk Ekspor JPEG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+
+        /* Variable Warna Tema */
+        body.theme-blue {
+            --primary: #1e40af;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-border: #bfdbfe;
+            --primary-text: #1e3a8a;
+            --gradient-from: #1e3a8a;
+            --gradient-to: #3b82f6;
         }
-        
-        const bulan = document.getElementById('select-bulan').value;
-        pdf.save(`Laporan_Absensi_${currentJenis}_${bulan}.pdf`);
-      });
-    }
 
-    function exportJPG() {
-      const element = document.getElementById('export-area');
-      html2canvas(element, { scale: 2 }).then(canvas => {
-        const link = document.createElement('a');
-        const bulan = document.getElementById('select-bulan').value;
-        link.download = `Laporan_Absensi_${currentJenis}_${bulan}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.9);
-        link.click();
-      });
-    }
+        body.theme-green {
+            --primary: #166534;
+            --primary-hover: #15803d;
+            --primary-light: #f0fdf4;
+            --primary-border: #bbf7d0;
+            --primary-text: #14532d;
+            --gradient-from: #14532d;
+            --gradient-to: #22c55e;
+        }
 
-    function exportWord() {
-      const content = document.getElementById('export-area').innerHTML;
-      const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
-            "xmlns:w='urn:schemas-microsoft-com:office:word' "+
-            "xmlns='http://www.w3.org/TR/REC-html40'>"+
-            "<head><meta charset='utf-8'><title>Export Word</title></head><body>";
-      const footer = "</body></html>";
-      const sourceHTML = header + content + footer;
+        body.theme-red {
+            --primary: #991b1b;
+            --primary-hover: #b91c1c;
+            --primary-light: #fef2f2;
+            --primary-border: #fecaca;
+            --primary-text: #7f1d1d;
+            --gradient-from: #7f1d1d;
+            --gradient-to: #ef4444;
+        }
 
-      const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
-      const fileDownload = document.createElement("a");
-      const bulan = document.getElementById('select-bulan').value;
-      
-      document.body.appendChild(fileDownload);
-      fileDownload.href = source;
-      fileDownload.download = `Laporan_Absensi_${currentJenis}_${bulan}.doc`;
-      fileDownload.click();
-      document.body.removeChild(fileDownload);
-    }
+        .bg-theme-primary { background-color: var(--primary); }
+        .hover\:bg-theme-primary-hover:hover { background-color: var(--primary-hover); }
+        .bg-theme-light { background-color: var(--primary-light); }
+        .border-theme { border-color: var(--primary-border); }
+        .text-theme { color: var(--primary-text); }
+        .focus-theme:focus { border-color: var(--primary); ring-color: var(--primary); }
 
-    initData();
-  </script>
+        .theme-gradient {
+            background: linear-gradient(135deg, var(--gradient-from) 0%, var(--gradient-to) 100%);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            #page-3 { display: block !important; }
+            .shadow-xl, .shadow-md, .shadow-2xl { box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="theme-blue bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- Switcher Warna Tema Floating (Atas Kanan) -->
+    <div class="fixed top-4 right-4 z-50 no-print flex items-center space-x-2 bg-white/90 backdrop-blur-md p-2 rounded-xl shadow-lg border border-slate-200">
+        <span class="text-xs font-bold uppercase text-slate-500 px-1 hidden sm:inline">Tema:</span>
+        <button onclick="setTheme('blue')" id="btn-theme-blue" class="w-8 h-8 rounded-lg bg-blue-700 flex items-center justify-center text-white text-xs font-bold transition hover:scale-105" title="Biru">
+            <i class="fa-solid fa-check text-xs hidden" id="check-blue"></i>
+        </button>
+        <button onclick="setTheme('green')" id="btn-theme-green" class="w-8 h-8 rounded-lg bg-emerald-700 flex items-center justify-center text-white text-xs font-bold transition hover:scale-105" title="Hijau">
+            <i class="fa-solid fa-check text-xs hidden" id="check-green"></i>
+        </button>
+        <button onclick="setTheme('red')" id="btn-theme-red" class="w-8 h-8 rounded-lg bg-red-700 flex items-center justify-center text-white text-xs font-bold transition hover:scale-105" title="Merah">
+            <i class="fa-solid fa-check text-xs hidden" id="check-red"></i>
+        </button>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow flex flex-col justify-center">
+
+        <!-- ==================== HALAMAN 1: FULLSCREEN TITLE ONLY ==================== -->
+        <div id="page-1" class="min-h-screen w-full flex flex-col items-center justify-center theme-gradient text-white p-6 relative overflow-hidden">
+            <!-- Background Decorative Icons -->
+            <div class="absolute -top-20 -left-20 opacity-10 text-[20rem] pointer-events-none">
+                <i class="fa-solid fa-mosque"></i>
+            </div>
+            <div class="absolute -bottom-20 -right-20 opacity-10 text-[20rem] pointer-events-none">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+
+            <div class="max-w-4xl w-full text-center space-y-8 z-10">
+                <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold tracking-widest uppercase">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Sistem Rekapitulasi Presensi Resmi</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight uppercase leading-tight drop-shadow-md">
+                    Laporan Absensi Pengajian Desa Cirebon Timur
+                </h1>
+
+                <p class="text-white/80 text-sm sm:text-lg max-w-2xl mx-auto font-light">
+                    Sistem Digitalisasi Pencatatan Kehadiran Jamaah Kelompok & Rekapitulasi Sedekah Terintegrasi.
+                </p>
+
+                <div class="pt-6">
+                    <button onclick="goToPage(2)" class="inline-flex items-center space-x-3 px-10 py-5 bg-white text-slate-900 font-extrabold text-lg rounded-2xl shadow-2xl hover:bg-slate-100 transition transform hover:-translate-y-1 active:translate-y-0">
+                        <span>Selanjutnya</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 2: FORM INPUT DATA ==================== -->
+        <div id="page-2" class="hidden my-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                
+                <!-- Form Header -->
+                <div class="bg-theme-primary p-6 text-white flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-white/70">Langkah 2 dari 3</span>
+                        <h2 class="text-xl sm:text-2xl font-black">Form Input Data Absensi & Sedekah</h2>
+                    </div>
+                    <button onclick="goToPage(1)" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Kembali</span>
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-8">
+                    
+                    <!-- Meta Input: Bulan & Jenis Pengajian -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-2">Pilih Bulan Kegiatan</label>
+                            <select id="input-bulan" onchange="saveData()" class="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus-theme">
+                                <option value="Januari">Januari</option>
+                                <option value="Februari">Februari</option>
+                                <option value="Maret">Maret</option>
+                                <option value="April">April</option>
+                                <option value="Mei">Mei</option>
+                                <option value="Juni">Juni</option>
+                                <option value="Juli">Juli</option>
+                                <option value="Agustus">Agustus</option>
+                                <option value="September">September</option>
+                                <option value="Oktober">Oktober</option>
+                                <option value="November">November</option>
+                                <option value="Desember">Desember</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 uppercase mb-2">Jenis Pengajian</label>
+                            <select id="input-kategori" onchange="saveData()" class="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus-theme">
+                                <option value="Pengajian Desa">Pengajian Desa</option>
+                                <option value="Pengajian Daerah">Pengajian Daerah</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Input Kehadiran Per Kelompok -->
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-700 uppercase tracking-wider mb-4 flex items-center space-x-2">
+                            <i class="fa-solid fa-users text-theme"></i>
+                            <span>1. Data Kehadiran Kelompok</span>
+                        </h3>
+
+                        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-300">
+                                        <th class="p-3 text-center w-12 border-r">No</th>
+                                        <th class="p-3 border-r">Nama Kelompok</th>
+                                        <th class="p-3 text-center w-32 border-r">Laki-Laki (L)</th>
+                                        <th class="p-3 text-center w-32 border-r">Perempuan (P)</th>
+                                        <th class="p-3 text-center w-32">Izin</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="input-tbody" class="divide-y divide-slate-200">
+                                    <!-- Dynamic rows via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Input Sedekah (1, 2, 3) -->
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-700 uppercase tracking-wider mb-4 flex items-center space-x-2">
+                            <i class="fa-solid fa-hand-holding-dollar text-theme"></i>
+                            <span>2. Rincian Sedekah (Global)</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Sedekah 1 (Rp)</label>
+                                <input type="number" min="0" id="input-sedekah-1" oninput="calculateShodaqoh()" placeholder="0" class="w-full text-base font-bold border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus-theme focus:outline-none">
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Sedekah 2 (Rp)</label>
+                                <input type="number" min="0" id="input-sedekah-2" oninput="calculateShodaqoh()" placeholder="0" class="w-full text-base font-bold border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus-theme focus:outline-none">
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Sedekah 3 (Rp)</label>
+                                <input type="number" min="0" id="input-sedekah-3" oninput="calculateShodaqoh()" placeholder="0" class="w-full text-base font-bold border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus-theme focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Live Total Preview Card -->
+                        <div class="mt-4 p-4 rounded-xl bg-theme-light border border-theme flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-600 uppercase">Total Sedekah (1 + 2 + 3):</span>
+                            <span id="input-sedekah-total" class="text-xl sm:text-2xl font-black text-theme">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Nav -->
+                    <div class="pt-6 border-t border-slate-200 flex justify-between items-center">
+                        <button onclick="resetData()" class="px-4 py-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold hover:bg-rose-100 transition">
+                            Reset Input
+                        </button>
+
+                        <button onclick="goToPage(3)" class="px-8 py-3.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-extrabold rounded-xl shadow-lg flex items-center space-x-2 transition transform active:scale-95">
+                            <span>Lihat Hasil Laporan (Result)</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== HALAMAN 3: RESULT / PREVIEW & DOWNLOAD ==================== -->
+        <div id="page-3" class="hidden my-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+            
+            <!-- Result Action Bar (No Print) -->
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4 no-print">
+                <button onclick="goToPage(2)" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-700 text-sm font-bold hover:bg-slate-50 transition flex items-center space-x-2 shadow-sm">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Edit Data</span>
+                </button>
+
+                <!-- Export Options -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportWord()" class="px-4 py-2.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-xl text-xs font-extrabold hover:bg-blue-100 transition flex items-center space-x-2 shadow-sm">
+                        <i class="fa-solid fa-file-word text-sm"></i>
+                        <span>Download Word</span>
+                    </button>
+                    <button onclick="exportJPEG()" class="px-4 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs font-extrabold hover:bg-emerald-100 transition flex items-center space-x-2 shadow-sm">
+                        <i class="fa-solid fa-file-image text-sm"></i>
+                        <span>Download JPEG</span>
+                    </button>
+                    <button onclick="exportPDF()" class="px-5 py-2.5 bg-theme-primary text-white rounded-xl text-xs font-extrabold hover:bg-theme-primary-hover transition flex items-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-print text-sm"></i>
+                        <span>Cetak / PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULT PRINTABLE PAPER CONTAINER -->
+            <div id="report-paper" class="bg-white rounded-2xl shadow-2xl border border-slate-300 p-8 sm:p-12 relative overflow-hidden">
+                
+                <!-- Header Dokumen -->
+                <div class="border-b-4 border-slate-900 pb-6 mb-8 text-center">
+                    <span class="text-xs uppercase tracking-widest font-black text-slate-400">Dokumen Rekapitulasi Resmi</span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-slate-900 uppercase tracking-tight mt-1">
+                        Laporan Absensi Pengajian Desa Cirebon Timur
+                    </h2>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-2">
+                        Wilayah Cirebon Timur • Laporan Presensi Jamaah & Rekapitulasi Kas Sedekah
+                    </p>
+                </div>
+
+                <!-- Info Badges -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-slate-400">Jenis Pengajian</span>
+                        <span id="res-kategori" class="text-sm font-extrabold text-slate-800">-</span>
+                    </div>
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-slate-400">Bulan Pelaksanaan</span>
+                        <span id="res-bulan" class="text-sm font-extrabold text-slate-800">-</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <span class="block text-[10px] font-black uppercase text-slate-400">Status Laporan</span>
+                        <span class="inline-flex items-center space-x-1 text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full mt-0.5">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>TERVERIFIKASI</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Section I: Absensi Kelompok -->
+                <div class="mb-8">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 mb-3 pb-1 border-b-2 border-slate-200 flex items-center justify-between">
+                        <span>I. Rekapitulasi Presensi Kehadiran Per Kelompok</span>
+                        <span class="text-[10px] text-slate-400 font-normal">Terintegrasi Otomatis</span>
+                    </h3>
+
+                    <table class="w-full text-left border-collapse border border-slate-300 text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 uppercase font-extrabold border-b border-slate-300">
+                                <th class="p-3 border border-slate-300 text-center w-12">No</th>
+                                <th class="p-3 border border-slate-300">Nama Kelompok</th>
+                                <th class="p-3 border border-slate-300 text-center w-28">Laki-Laki (L)</th>
+                                <th class="p-3 border border-slate-300 text-center w-28">Perempuan (P)</th>
+                                <th class="p-3 border border-slate-300 text-center w-28 bg-slate-200/60 font-black">Total Hadir</th>
+                                <th class="p-3 border border-slate-300 text-center w-28">Izin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-tbody" class="divide-y divide-slate-200 font-semibold">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-800">
+                                <td colspan="2" class="p-3.5 border border-slate-300 text-right uppercase tracking-wider">Total Keseluruhan:</td>
+                                <td id="res-grand-male" class="p-3.5 border border-slate-300 text-center text-blue-800 font-extrabold">0</td>
+                                <td id="res-grand-female" class="p-3.5 border border-slate-300 text-center text-pink-800 font-extrabold">0</td>
+                                <td id="res-grand-total-attend" class="p-3.5 border border-slate-300 text-center text-emerald-800 bg-emerald-100/80 text-base font-black">0</td>
+                                <td id="res-grand-permission" class="p-3.5 border border-slate-300 text-center text-amber-800 font-extrabold">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Section II: Sedekah Global -->
+                <div class="mb-8">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 mb-3 pb-1 border-b-2 border-slate-200">
+                        II. Rekapitulasi Jumlah Sedekah (Global)
+                    </h3>
+
+                    <table class="w-full text-left border-collapse border border-slate-300 text-xs sm:text-sm mb-4">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 uppercase font-extrabold border-b border-slate-300">
+                                <th class="p-3 border border-slate-300 text-center">Sedekah 1</th>
+                                <th class="p-3 border border-slate-300 text-center">Sedekah 2</th>
+                                <th class="p-3 border border-slate-300 text-center">Sedekah 3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="text-center font-bold text-slate-800">
+                                <td id="res-sedekah-1" class="p-3 border border-slate-300">Rp 0</td>
+                                <td id="res-sedekah-2" class="p-3 border border-slate-300">Rp 0</td>
+                                <td id="res-sedekah-3" class="p-3 border border-slate-300">Rp 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Total Sedekah Box -->
+                    <div class="p-5 rounded-xl bg-theme-light border-2 border-theme flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-black uppercase text-slate-500 tracking-wider">Total Sedekah (Sedekah 1 + Sedekah 2 + Sedekah 3)</span>
+                            <div id="res-sedekah-total" class="text-2xl sm:text-4xl font-black text-theme mt-0.5">Rp 0</div>
+                        </div>
+                        <i class="fa-solid fa-coins text-3xl text-theme opacity-30"></i>
+                    </div>
+                </div>
+
+                <!-- Document Footer Note -->
+                <div class="pt-6 border-t border-slate-200 text-center text-xs text-slate-400 font-medium">
+                    <p>Dokumen Laporan Resmi Pengajian Desa Cirebon Timur • Diterbitkan Otomatis Secara Digital</p>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Aplikasi -->
+    <footer class="bg-white border-t border-slate-200 py-4 no-print text-center text-xs text-slate-500">
+        <p>© 2026 Laporan Absensi Pengajian Desa Cirebon Timur. All Rights Reserved.</p>
+    </footer>
+
+    <!-- JavaScript Logika Aplikasi -->
+    <script>
+        const groups = [
+            "Sindang Laut",
+            "Baitul Ihsan",
+            "Cikulak",
+            "Babakan",
+            "Bojong Negara",
+            "Losari"
+        ];
+
+        let state = {
+            theme: 'blue',
+            kategori: 'Pengajian Desa',
+            bulan: 'Agustus',
+            attendance: {},
+            sedekah1: 0,
+            sedekah2: 0,
+            sedekah3: 0
+        };
+
+        groups.forEach(g => {
+            state.attendance[g] = { male: 0, female: 0, permission: 0 };
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLocalStorage();
+            renderInputTable();
+            applyTheme(state.theme);
+        });
+
+        function saveToStorage() {
+            localStorage.setItem('cirebon_absensi_v2', JSON.stringify(state));
+        }
+
+        function loadLocalStorage() {
+            const saved = localStorage.getItem('cirebon_absensi_v2');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } catch (e) {
+                    console.error("Gagal membaca storage", e);
+                }
+            }
+        }
+
+        function saveData() {
+            state.kategori = document.getElementById('input-kategori').value;
+            state.bulan = document.getElementById('input-bulan').value;
+            saveToStorage();
+        }
+
+        function goToPage(pageNum) {
+            document.getElementById('page-1').classList.add('hidden');
+            document.getElementById('page-2').classList.add('hidden');
+            document.getElementById('page-3').classList.add('hidden');
+
+            const targetPage = document.getElementById(`page-${pageNum}`);
+            targetPage.classList.remove('hidden');
+
+            if (pageNum === 3) {
+                renderResultView();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setTheme(themeColor) {
+            state.theme = themeColor;
+            applyTheme(themeColor);
+            saveToStorage();
+        }
+
+        function applyTheme(themeColor) {
+            document.body.className = `theme-${themeColor} bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between antialiased`;
+            
+            ['blue', 'green', 'red'].forEach(c => {
+                const check = document.getElementById(`check-${c}`);
+                const btn = document.getElementById(`btn-theme-${c}`);
+                if (c === themeColor) {
+                    check.classList.remove('hidden');
+                    btn.classList.add('ring-2', 'ring-offset-2');
+                } else {
+                    check.classList.add('hidden');
+                    btn.classList.remove('ring-2', 'ring-offset-2');
+                }
+            });
+        }
+
+        function renderInputTable() {
+            const tbody = document.getElementById('input-tbody');
+            tbody.innerHTML = '';
+
+            groups.forEach((group, index) => {
+                const data = state.attendance[group] || { male: 0, female: 0, permission: 0 };
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="p-3 border-r border-b text-center font-bold text-slate-500">${index + 1}</td>
+                    <td class="p-3 border-r border-b font-extrabold text-slate-800">${group}</td>
+                    <td class="p-2 border-r border-b">
+                        <input type="number" min="0" value="${data.male}" oninput="updateAttendance('${group}', 'male', this.value)" class="w-full text-center bg-transparent border border-slate-200 focus:border-blue-500 rounded-lg py-1.5 font-bold focus:outline-none">
+                    </td>
+                    <td class="p-2 border-r border-b">
+                        <input type="number" min="0" value="${data.female}" oninput="updateAttendance('${group}', 'female', this.value)" class="w-full text-center bg-transparent border border-slate-200 focus:border-pink-500 rounded-lg py-1.5 font-bold focus:outline-none">
+                    </td>
+                    <td class="p-2 border-b">
+                        <input type="number" min="0" value="${data.permission}" oninput="updateAttendance('${group}', 'permission', this.value)" class="w-full text-center bg-transparent border border-slate-200 focus:border-amber-500 rounded-lg py-1.5 font-bold focus:outline-none">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('input-sedekah-1').value = state.sedekah1 || '';
+            document.getElementById('input-sedekah-2').value = state.sedekah2 || '';
+            document.getElementById('input-sedekah-3').value = state.sedekah3 || '';
+            document.getElementById('input-bulan').value = state.bulan;
+            document.getElementById('input-kategori').value = state.kategori;
+
+            calculateShodaqoh();
+        }
+
+        function updateAttendance(group, field, value) {
+            const val = parseInt(value) || 0;
+            if (!state.attendance[group]) {
+                state.attendance[group] = { male: 0, female: 0, permission: 0 };
+            }
+            state.attendance[group][field] = val;
+            saveToStorage();
+        }
+
+        function calculateShodaqoh() {
+            const s1 = parseInt(document.getElementById('input-sedekah-1').value) || 0;
+            const s2 = parseInt(document.getElementById('input-sedekah-2').value) || 0;
+            const s3 = parseInt(document.getElementById('input-sedekah-3').value) || 0;
+
+            state.sedekah1 = s1;
+            state.sedekah2 = s2;
+            state.sedekah3 = s3;
+
+            const total = s1 + s2 + s3;
+            document.getElementById('input-sedekah-total').innerText = formatIDR(total);
+
+            saveToStorage();
+        }
+
+        function formatIDR(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+        }
+
+        function renderResultView() {
+            document.getElementById('res-kategori').innerText = state.kategori;
+            document.getElementById('res-bulan').innerText = state.bulan;
+
+            const tbody = document.getElementById('result-tbody');
+            tbody.innerHTML = '';
+
+            let grandMale = 0;
+            let grandFemale = 0;
+            let grandPerm = 0;
+
+            groups.forEach((group, index) => {
+                const data = state.attendance[group] || { male: 0, female: 0, permission: 0 };
+                const m = parseInt(data.male) || 0;
+                const f = parseInt(data.female) || 0;
+                const p = parseInt(data.permission) || 0;
+                const totalHadir = m + f;
+
+                grandMale += m;
+                grandFemale += f;
+                grandPerm += p;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-3 border border-slate-300 text-center font-bold text-slate-500">${index + 1}</td>
+                    <td class="p-3 border border-slate-300 font-extrabold text-slate-800">${group}</td>
+                    <td class="p-3 border border-slate-300 text-center">${m}</td>
+                    <td class="p-3 border border-slate-300 text-center">${f}</td>
+                    <td class="p-3 border border-slate-300 text-center font-black text-slate-900 bg-slate-100/70">${totalHadir}</td>
+                    <td class="p-3 border border-slate-300 text-center">${p}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('res-grand-male').innerText = grandMale;
+            document.getElementById('res-grand-female').innerText = grandFemale;
+            document.getElementById('res-grand-total-attend').innerText = grandMale + grandFemale;
+            document.getElementById('res-grand-permission').innerText = grandPerm;
+
+            document.getElementById('res-sedekah-1').innerText = formatIDR(state.sedekah1);
+            document.getElementById('res-sedekah-2').innerText = formatIDR(state.sedekah2);
+            document.getElementById('res-sedekah-3').innerText = formatIDR(state.sedekah3);
+
+            const totalSedekah = state.sedekah1 + state.sedekah2 + state.sedekah3;
+            document.getElementById('res-sedekah-total').innerText = formatIDR(totalSedekah);
+        }
+
+        function resetData() {
+            if (confirm('Apakah Anda yakin ingin mengosongkan semua data?')) {
+                groups.forEach(g => {
+                    state.attendance[g] = { male: 0, female: 0, permission: 0 };
+                });
+                state.sedekah1 = 0;
+                state.sedekah2 = 0;
+                state.sedekah3 = 0;
+                saveToStorage();
+                renderInputTable();
+            }
+        }
+
+        // Fungsi Ekspor
+        function exportPDF() {
+            window.print();
+        }
+
+        function exportJPEG() {
+            const element = document.getElementById('report-paper');
+            html2canvas(element, { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Laporan_Absensi_Cirebon_Timur_${state.bulan}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.9);
+                link.click();
+            });
+        }
+
+        function exportWord() {
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export Word</title></head><body>";
+            const footer = "</body></html>";
+            const sourceHTML = header + document.getElementById('report-paper').innerHTML + footer;
+            
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = `Laporan_Absensi_Cirebon_Timur_${state.bulan}.doc`;
+            fileDownload.click();
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+        }
+    </script>
 </body>
 </html>
