@@ -3,452 +3,292 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Absensi Pengajian Desa Cirebon Timur</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Alpine.js CDN -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-  <!-- html2pdf CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <!-- html-docx CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            // Theme 1: Hijau Soft
-            hijau: { light: '#f0fdf4', border: '#bbf7d0', primary: '#10b981', hover: '#059669', badge: '#ecfdf5', text: '#065f46' },
-            // Theme 2: Biru Soft
-            biru: { light: '#f0f9ff', border: '#bae6fd', primary: '#0284c7', hover: '#0369a1', badge: '#f0f9ff', text: '#075985' },
-            // Theme 3: Merah Soft
-            merah: { light: '#fff1f2', border: '#fecdd3', primary: '#f43f5e', hover: '#e11d48', badge: '#fff1f2', text: '#9f1239' }
-          }
-        }
-      }
-    }
-  </script>
+  <title>Rekap Shodaqoh Global</title>
+  <!-- Library html2canvas untuk mengubah tampilan HTML menjadi gambar JPG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.min.js"></script>
   <style>
-    [x-cloak] { display: none !important; }
-    
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; padding: 0 !important; }
-      .pdf-container { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: #0d1b2a;
+      color: #ffffff;
+    }
+
+    /* Container Full Screen */
+    .fullscreen-container {
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem;
+      /* Gradien Kombinasi Hijau, Biru, dan Merah */
+      background: linear-gradient(135deg, #0b6b3a 0%, #1a3a5c 50%, #8b0000 100%);
+      background-size: cover;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #00ffcc;
+      text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: #ff9999;
+    }
+
+    /* Card Shodaqoh Global */
+    .global-section {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      border-radius: 15px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      backdrop-filter: blur(5px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Warna Khas Tema */
+    .card-shodaqoh-1 {
+      background: rgba(11, 107, 58, 0.85); /* Hijau */
+      border-color: #00ff88;
+    }
+
+    .card-shodaqoh-2 {
+      background: rgba(26, 58, 92, 0.85); /* Biru */
+      border-color: #3399ff;
+    }
+
+    .card-shodaqoh-3 {
+      background: rgba(139, 0, 0, 0.85); /* Merah */
+      border-color: #ff4d4d;
+    }
+
+    .card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .card .amount {
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin: 1rem 0;
+    }
+
+    /* Form Input */
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .input-group input {
+      width: 60%;
+      padding: 0.5rem;
+      border-radius: 5px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-group button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 5px;
+      background-color: #00ffcc;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .input-group button:hover {
+      background-color: #ffffff;
+    }
+
+    /* Total Akhir */
+    .total-box {
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid #00ffcc;
+      padding: 1.5rem 3rem;
+      border-radius: 15px;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .total-box h3 {
+      font-size: 1.5rem;
+      color: #ffffff;
+    }
+
+    .total-box .grand-total {
+      font-size: 3rem;
+      color: #00ffcc;
+      font-weight: bold;
+    }
+
+    /* Tombol Aksi */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .btn-download {
+      background: #ff4d4d;
+      color: white;
+      padding: 0.8rem 2rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
+      transition: 0.3s;
+    }
+
+    .btn-download:hover {
+      background: #cc0000;
+      transform: translateY(-2px);
     }
   </style>
 </head>
-<body x-data="appData()" :class="bgClass()" class="min-h-screen w-full flex flex-col transition-colors duration-300 text-gray-800 font-sans antialiased">
+<body>
 
-  <!-- ================= HALAMAN 1 (LANDING / FULLSCREEN) ================= -->
-  <div x-show="page === 1" class="min-h-screen w-full flex flex-col items-center justify-center p-6 relative overflow-hidden">
-    <!-- Selector Tema Floating -->
-    <div class="absolute top-6 right-6 flex items-center gap-3 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-white/40 z-20">
-      <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Pilih Tema:</span>
-      <button @click="theme = 'hijau'" title="Tema Hijau" class="w-7 h-7 rounded-full bg-emerald-500 border-2 transition-transform hover:scale-110" :class="theme === 'hijau' ? 'border-gray-900 ring-2 ring-emerald-300' : 'border-white'"></button>
-      <button @click="theme = 'biru'" title="Tema Biru" class="w-7 h-7 rounded-full bg-sky-500 border-2 transition-transform hover:scale-110" :class="theme === 'biru' ? 'border-gray-900 ring-2 ring-sky-300' : 'border-white'"></button>
-      <button @click="theme = 'merah'" title="Tema Merah" class="w-7 h-7 rounded-full bg-rose-500 border-2 transition-transform hover:scale-110" :class="theme === 'merah' ? 'border-gray-900 ring-2 ring-rose-300' : 'border-white'"></button>
-    </div>
-
-    <!-- Main Card Landing -->
-    <div class="max-w-2xl w-full bg-white/90 backdrop-blur-md p-10 md:p-14 rounded-3xl shadow-2xl border border-white/60 text-center transform transition-all duration-300">
-      <div class="w-24 h-24 mx-auto mb-8 rounded-2xl flex items-center justify-center text-white text-4xl shadow-xl transition-all duration-300" :class="btnClass()">
-        🕌
-      </div>
-      
-      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-4" :class="badgeClass()">
-        Sistem Pelaporan Digital
-      </span>
-
-      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-gray-900 mb-4 leading-tight">
-        Absensi Pengajian<br>
-        <span class="bg-clip-text text-transparent bg-gradient-to-r" :class="gradientTextClass()">Desa Cirebon Timur</span>
-      </h1>
-      
-      <p class="text-gray-600 text-base md:text-lg mb-10 max-w-md mx-auto leading-relaxed">
-        Aplikasi terpadu rekapitulasi kehadiran jamaah dan shodaqoh pengajian desa & daerah secara rinci, akurat, dan otomatis.
-      </p>
-      
-      <button @click="page = 2" :class="btnClass()" class="w-full py-4 px-8 rounded-2xl font-bold text-white shadow-xl hover:shadow-2xl hover:opacity-95 transition-all duration-300 flex items-center justify-center gap-3 text-lg group">
-        <span>Masuk ke Halaman Laporan</span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- ================= HALAMAN 2 (SISTEM LAPORAN / FULLSCREEN LAYOUT) ================= -->
-  <div x-show="page === 2" x-cloak class="min-h-screen w-full flex flex-col p-4 md:p-8">
+  <!-- Area yang akan ditangkap dan didownload sebagai JPG -->
+  <div class="fullscreen-container" id="capture-area">
     
-    <!-- Header Navigasi & Toolbar -->
-    <div class="w-full bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-3">
-        <button @click="page = 1" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Kembali ke Beranda
-        </button>
-        <span class="text-xs font-bold px-3 py-1 rounded-full uppercase" :class="badgeClass()">
-          Status: Tersimpan Otomatis
-        </span>
-      </div>
-
-      <!-- Selector Tema Quick Access -->
-      <div class="flex items-center gap-2 bg-gray-100/80 p-1.5 rounded-xl border border-gray-200">
-        <span class="text-xs font-bold text-gray-500 px-2">Tema:</span>
-        <button @click="theme = 'hijau'" title="Hijau Soft" class="w-6 h-6 rounded-lg bg-emerald-500 border-2" :class="theme === 'hijau' ? 'border-gray-900' : 'border-transparent'"></button>
-        <button @click="theme = 'biru'" title="Biru Soft" class="w-6 h-6 rounded-lg bg-sky-500 border-2" :class="theme === 'biru' ? 'border-gray-900' : 'border-transparent'"></button>
-        <button @click="theme = 'merah'" title="Merah Soft" class="w-6 h-6 rounded-lg bg-rose-500 border-2" :class="theme === 'merah' ? 'border-gray-900' : 'border-transparent'"></button>
-      </div>
+    <div class="header">
+      <h1>Rekap Shodaqoh Global</h1>
+      <p>Sistem Lemparan Langsung (Non-Kelompok)</p>
     </div>
 
-    <!-- Control Panel / Filter & Kategori -->
-    <div class="w-full bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        <!-- Pilihan Jenis Pengajian -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Jenis Pengajian</label>
-          <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
-            <button @click="jenisPengajian = 'Pengajian Desa'" :class="jenisPengajian === 'Pengajian Desa' ? btnClass() + ' text-white shadow-md' : 'text-gray-700 hover:bg-gray-200'" class="py-2.5 px-3 rounded-lg text-sm font-bold transition duration-200">
-              Pengajian Desa
-            </button>
-            <button @click="jenisPengajian = 'Pengajian Daerah'" :class="jenisPengajian === 'Pengajian Daerah' ? btnClass() + ' text-white shadow-md' : 'text-gray-700 hover:bg-gray-200'" class="py-2.5 px-3 rounded-lg text-sm font-bold transition duration-200">
-              Pengajian Daerah
-            </button>
-          </div>
-        </div>
-
-        <!-- Dropdown Bulan -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Pilih Bulan Laporan</label>
-          <select x-model="selectedBulan" class="w-full bg-gray-50 border border-gray-300 text-gray-900 font-semibold text-sm rounded-xl p-3 focus:ring-2 focus:outline-none transition">
-            <template x-for="b in bulanList" :key="b">
-              <option :value="b" x-text="b"></option>
-            </template>
-          </select>
-        </div>
-
-        <!-- Dropdown Filter Kelompok -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Filter Kelompok Tampilan</label>
-          <select x-model="selectedKelompok" class="w-full bg-gray-50 border border-gray-300 text-gray-900 font-semibold text-sm rounded-xl p-3 focus:ring-2 focus:outline-none transition">
-            <option value="Semua">Tampilkan Semua Kelompok</option>
-            <template x-for="k in kelompokList" :key="k">
-              <option :value="k" x-text="k"></option>
-            </template>
-          </select>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Main Content Area: Laporan Table & Global Shodaqoh -->
-    <div id="export-area" class="pdf-container w-full bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 mb-6 flex-1 flex flex-col justify-between">
+    <!-- 3 Kategori Shodaqoh Global -->
+    <div class="global-section">
       
-      <div>
-        <!-- Kop Laporan -->
-        <div class="text-center mb-8 pb-6 border-b-2 border-gray-100">
-          <h2 class="text-2xl md:text-3xl font-black text-gray-900 tracking-tight uppercase mb-1">LAPORAN ABSENSI & SHODAQOH LEMPARAN</h2>
-          <h3 class="text-lg font-bold" :class="textAccentClass()" x-text="jenisPengajian + ' - Desa Cirebon Timur'"></h3>
-          <p class="text-sm font-medium text-gray-500 mt-1">Periode Bulan: <span class="font-bold text-gray-800" x-text="selectedBulan"></span></p>
+      <!-- Shodaqoh 1 (Hijau) -->
+      <div class="card card-shodaqoh-1">
+        <h2>Shodaqoh 1</h2>
+        <div class="amount" id="display-s1">Rp 0</div>
+        <div class="input-group" data-html2canvas-ignore="true">
+          <input type="number" id="input-s1" placeholder="Masukkan Rp">
+          <button onclick="tambahNilai('s1')">Tambah</button>
         </div>
-
-        <!-- TABEL ABSENSI KELOMPOK -->
-        <div class="overflow-x-auto mb-8">
-          <h4 class="text-sm font-bold uppercase tracking-wider text-gray-600 mb-3 flex items-center gap-2">
-            <span>📋</span> Data Kehadiran Per Kelompok
-          </h4>
-          <table class="w-full text-sm text-left border-collapse border border-gray-200 rounded-lg overflow-hidden">
-            <thead>
-              <tr class="bg-gray-100 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-700">
-                <th class="p-3.5 border-r border-gray-200">Nama Kelompok</th>
-                <th class="p-3.5 text-center border-r border-gray-200 w-32">Jumlah Laki-Laki</th>
-                <th class="p-3.5 text-center border-r border-gray-200 w-32">Jumlah Perempuan</th>
-                <th class="p-3.5 text-center border-r border-gray-200 bg-gray-200/60 font-black text-gray-800 w-36">Total Jamaah</th>
-                <th class="p-3.5 text-center w-32">Jumlah Izin</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-              <template x-for="row in filteredRows" :key="row.kelompok">
-                <tr class="hover:bg-gray-50/80 transition">
-                  <td class="p-3.5 font-bold text-gray-800 border-r border-gray-200" x-text="row.kelompok"></td>
-                  <td class="p-2 border-r border-gray-200">
-                    <input type="number" min="0" x-model.number="row.laki" class="w-full text-center p-2 border border-gray-300 rounded-lg font-semibold focus:ring-2 focus:outline-none transition">
-                  </td>
-                  <td class="p-2 border-r border-gray-200">
-                    <input type="number" min="0" x-model.number="row.perempuan" class="w-28 mx-auto block text-center p-2 border border-gray-300 rounded-lg font-semibold focus:ring-2 focus:outline-none transition">
-                  </td>
-                  <td class="p-3.5 text-center font-black border-r border-gray-200 bg-gray-50/80 text-gray-900 text-base" x-text="row.laki + row.perempuan"></td>
-                  <td class="p-2">
-                    <input type="number" min="0" x-model.number="row.izin" class="w-28 mx-auto block text-center p-2 border border-gray-300 rounded-lg font-semibold focus:ring-2 focus:outline-none transition">
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-            <tfoot>
-              <tr class="bg-gray-100 font-extrabold border-t-2 border-gray-300 text-gray-900">
-                <td class="p-3.5 border-r border-gray-200">TOTAL GLOBAL ABSENSI</td>
-                <td class="p-3.5 text-center border-r border-gray-200 text-base" x-text="totalLaki"></td>
-                <td class="p-3.5 text-center border-r border-gray-200 text-base" x-text="totalPerempuan"></td>
-                <td class="p-3.5 text-center border-r border-gray-200 bg-gray-200 text-lg font-black" x-text="totalLaki + totalPerempuan"></td>
-                <td class="p-3.5 text-center text-base" x-text="totalIzin"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- REKAPITULASI SHODAQOH LEMPARAN (GLOBAL) -->
-        <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 mb-6">
-          <h4 class="text-sm font-bold uppercase tracking-wider text-gray-700 mb-4 flex items-center gap-2">
-            <span>💰</span> Input Shodaqoh Lemparan (Langsung Global)
-          </h4>
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jumlah Shodaqoh 1 (Rp)</label>
-              <input type="number" min="0" x-model.number="currentShodaqoh.shodaqoh1" class="w-full text-right p-2.5 border border-gray-300 rounded-lg font-bold text-gray-800 text-lg focus:ring-2 focus:outline-none">
-              <p class="text-xs text-gray-400 mt-1 text-right" x-text="formatRupiah(currentShodaqoh.shodaqoh1)"></p>
-            </div>
-
-            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jumlah Shodaqoh 2 (Rp)</label>
-              <input type="number" min="0" x-model.number="currentShodaqoh.shodaqoh2" class="w-full text-right p-2.5 border border-gray-300 rounded-lg font-bold text-gray-800 text-lg focus:ring-2 focus:outline-none">
-              <p class="text-xs text-gray-400 mt-1 text-right" x-text="formatRupiah(currentShodaqoh.shodaqoh2)"></p>
-            </div>
-
-            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Jumlah Shodaqoh 3 (Rp)</label>
-              <input type="number" min="0" x-model.number="currentShodaqoh.shodaqoh3" class="w-full text-right p-2.5 border border-gray-300 rounded-lg font-bold text-gray-800 text-lg focus:ring-2 focus:outline-none">
-              <p class="text-xs text-gray-400 mt-1 text-right" x-text="formatRupiah(currentShodaqoh.shodaqoh3)"></p>
-            </div>
-          </div>
-
-          <!-- Total Akhir Shodaqoh -->
-          <div class="p-5 rounded-xl border text-white flex flex-wrap items-center justify-between gap-4 shadow-lg transition-all" :class="btnClass()">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider opacity-90 block">TOTAL SEMUA JUMLAH SHODAQOH</span>
-              <span class="text-xs opacity-75">Hasil penjumlahan otomatis (Shodaqoh 1 + 2 + 3)</span>
-            </div>
-            <div class="text-2xl md:text-3xl font-black tracking-tight" x-text="formatRupiah(totalSemuaShodaqoh)"></div>
-          </div>
-        </div>
-
       </div>
 
-      <!-- Footer Tanda Tangan untuk Cetak -->
-      <div class="hidden print:flex justify-between items-end mt-12 pt-8 border-t border-gray-300 text-center text-xs font-semibold">
-        <div>
-          <p>Ketua Pengajian</p>
-          <div class="h-16"></div>
-          <p>( ____________________ )</p>
+      <!-- Shodaqoh 2 (Biru) -->
+      <div class="card card-shodaqoh-2">
+        <h2>Shodaqoh 2</h2>
+        <div class="amount" id="display-s2">Rp 0</div>
+        <div class="input-group" data-html2canvas-ignore="true">
+          <input type="number" id="input-s2" placeholder="Masukkan Rp">
+          <button onclick="tambahNilai('s2')">Tambah</button>
         </div>
-        <div>
-          <p>Cirebon Timur, ......................... 20...</p>
-          <p>Bendahara / Sekretaris</p>
-          <div class="h-16"></div>
-          <p>( ____________________ )</p>
+      </div>
+
+      <!-- Shodaqoh 3 (Merah) -->
+      <div class="card card-shodaqoh-3">
+        <h2>Shodaqoh 3</h2>
+        <div class="amount" id="display-s3">Rp 0</div>
+        <div class="input-group" data-html2canvas-ignore="true">
+          <input type="number" id="input-s3" placeholder="Masukkan Rp">
+          <button onclick="tambahNilai('s3')">Tambah</button>
         </div>
       </div>
 
     </div>
 
-    <!-- Floating Action Toolbar (Ekspor PDF & Word) -->
-    <div class="w-full bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-md border border-gray-100 flex flex-wrap items-center justify-between gap-4 no-print">
-      <div class="text-xs font-medium text-gray-500">
-        💡 Data tersimpan otomatis di peramban (Local Storage).
-      </div>
-      
-      <div class="flex items-center gap-3">
-        <button @click="exportPDF()" class="px-6 py-3 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Simpan sebagai PDF
-        </button>
+    <!-- Total Keseluruhan -->
+    <div class="total-box">
+      <h3>TOTAL KESELURUHAN SHODAQOH</h3>
+      <div class="grand-total" id="display-total">Rp 0</div>
+    </div>
 
-        <button @click="exportWord()" class="px-6 py-3 rounded-xl font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Simpan sebagai Word
-        </button>
-      </div>
+    <!-- Tombol Download JPG -->
+    <div class="action-buttons" data-html2canvas-ignore="true">
+      <button class="btn-download" onclick="downloadJPG()">Download Gambar (JPG)</button>
     </div>
 
   </div>
 
-  <!-- JavaScript Logic App -->
   <script>
-    function appData() {
-      return {
-        page: 1,
-        theme: 'hijau',
-        jenisPengajian: 'Pengajian Desa',
-        selectedBulan: 'Januari',
-        selectedKelompok: 'Semua',
-        bulanList: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
-        kelompokList: ['Sindang Laut', 'Baitul Ihsan', 'Cikulak', 'Babakan', 'Bojong Negara', 'Losari'],
-        
-        absensiData: {},
-        shodaqohData: {},
+    // Data Nominal Global
+    let totals = {
+      s1: 0,
+      s2: 0,
+      s3: 0
+    };
 
-        init() {
-          const savedAbsensi = localStorage.getItem('absensi_pengajian_v2');
-          const savedShodaqoh = localStorage.getItem('shodaqoh_pengajian_v2');
+    // Format mata uang Rupiah
+    function formatRupiah(angka) {
+      return 'Rp ' + angka.toLocaleString('id-ID');
+    }
 
-          if (savedAbsensi && savedShodaqoh) {
-            this.absensiData = JSON.parse(savedAbsensi);
-            this.shodaqohData = JSON.parse(savedShodaqoh);
-          } else {
-            this.initDefaultData();
-          }
+    // Fungsi menambah nilai shodaqoh
+    function tambahNilai(tipe) {
+      const input = document.getElementById(`input-${tipe}`);
+      const val = parseFloat(input.value);
 
-          this.$watch('absensiData', (val) => {
-            localStorage.setItem('absensi_pengajian_v2', JSON.stringify(val));
-          }, { deep: true });
-
-          this.$watch('shodaqohData', (val) => {
-            localStorage.setItem('shodaqoh_pengajian_v2', JSON.stringify(val));
-          }, { deep: true });
-        },
-
-        initDefaultData() {
-          const absensi = {};
-          const shodaqoh = {};
-
-          ['Pengajian Desa', 'Pengajian Daerah'].forEach(j => {
-            absensi[j] = {};
-            shodaqoh[j] = {};
-            this.bulanList.forEach(b => {
-              absensi[j][b] = this.kelompokList.map(k => ({
-                kelompok: k,
-                laki: 0,
-                perempuan: 0,
-                izin: 0
-              }));
-
-              shodaqoh[j][b] = {
-                shodaqoh1: 0,
-                shodaqoh2: 0,
-                shodaqoh3: 0
-              };
-            });
-          });
-
-          this.absensiData = absensi;
-          this.shodaqohData = shodaqoh;
-        },
-
-        get currentRows() {
-          if (!this.absensiData[this.jenisPengajian] || !this.absensiData[this.jenisPengajian][this.selectedBulan]) {
-            return [];
-          }
-          return this.absensiData[this.jenisPengajian][this.selectedBulan];
-        },
-
-        get filteredRows() {
-          if (this.selectedKelompok === 'Semua') {
-            return this.currentRows;
-          }
-          return this.currentRows.filter(r => r.kelompok === this.selectedKelompok);
-        },
-
-        get currentShodaqoh() {
-          if (!this.shodaqohData[this.jenisPengajian] || !this.shodaqohData[this.jenisPengajian][this.selectedBulan]) {
-            return { shodaqoh1: 0, shodaqoh2: 0, shodaqoh3: 0 };
-          }
-          return this.shodaqohData[this.jenisPengajian][this.selectedBulan];
-        },
-
-        get totalLaki() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.laki) || 0), 0); },
-        get totalPerempuan() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.perempuan) || 0), 0); },
-        get totalIzin() { return this.filteredRows.reduce((acc, r) => acc + (Number(r.izin) || 0), 0); },
-
-        get totalSemuaShodaqoh() {
-          const s = this.currentShodaqoh;
-          return (Number(s.shodaqoh1) || 0) + (Number(s.shodaqoh2) || 0) + (Number(s.shodaqoh3) || 0);
-        },
-
-        bgClass() {
-          return {
-            'hijau': 'bg-hijau-light',
-            'biru': 'bg-biru-light',
-            'merah': 'bg-merah-light'
-          }[this.theme];
-        },
-        btnClass() {
-          return {
-            'hijau': 'bg-hijau-primary hover:bg-hijau-hover',
-            'biru': 'bg-biru-primary hover:bg-biru-hover',
-            'merah': 'bg-merah-primary hover:bg-merah-hover'
-          }[this.theme];
-        },
-        badgeClass() {
-          return {
-            'hijau': 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-            'biru': 'bg-sky-100 text-sky-800 border border-sky-200',
-            'merah': 'bg-rose-100 text-rose-800 border border-rose-200'
-          }[this.theme];
-        },
-        gradientTextClass() {
-          return {
-            'hijau': 'from-emerald-600 to-teal-800',
-            'biru': 'from-sky-600 to-indigo-800',
-            'merah': 'from-rose-600 to-red-800'
-          }[this.theme];
-        },
-        textAccentClass() {
-          return {
-            'hijau': 'text-emerald-700',
-            'biru': 'text-sky-700',
-            'merah': 'text-rose-700'
-          }[this.theme];
-        },
-        formatRupiah(num) {
-          return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num || 0);
-        },
-
-        exportPDF() {
-          const element = document.getElementById('export-area');
-          const opt = {
-            margin:       [0.4, 0.4, 0.4, 0.4],
-            filename:     `Laporan_${this.jenisPengajian}_${this.selectedBulan}.pdf`,
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true },
-            jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' }
-          };
-          html2pdf().set(opt).from(element).save();
-        },
-
-        exportWord() {
-          const content = document.getElementById('export-area').innerHTML;
-          const html = `
-            <!DOCTYPE html>
-            <html>
-              <head>
-                <meta charset="utf-8">
-                <style>
-                  body { font-family: Arial, sans-serif; }
-                  table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
-                  th, td { border: 1px solid #000; padding: 8px; text-align: center; }
-                  th { background-color: #f2f2f2; }
-                  .text-left { text-align: left; }
-                  .text-right { text-align: right; }
-                  input { border: none; font-weight: bold; }
-                </style>
-              </head>
-              <body>${content}</body>
-            </html>`;
-          
-          const converted = htmlDocx.asBlob(html);
-          saveAs(converted, `Laporan_${this.jenisPengajian}_${this.selectedBulan}.docx`);
-        }
+      if (!isNaN(val) && val > 0) {
+        totals[tipe] += val;
+        input.value = '';
+        updateDisplay();
       }
+    }
+
+    // Perbarui tampilan di layar
+    function updateDisplay() {
+      document.getElementById('display-s1').innerText = formatRupiah(totals.s1);
+      document.getElementById('display-s2').innerText = formatRupiah(totals.s2);
+      document.getElementById('display-s3').innerText = formatRupiah(totals.s3);
+
+      const grandTotal = totals.s1 + totals.s2 + totals.s3;
+      document.getElementById('display-total').innerText = formatRupiah(grandTotal);
+    }
+
+    // Fungsi untuk mengunduh tampilan sebagai JPG
+    function downloadJPG() {
+      const captureArea = document.getElementById('capture-area');
+
+      html2canvas(captureArea, {
+        scale: 2, // Meningkatkan kualitas/resolusi gambar
+        useCORS: true
+      }).then(canvas => {
+        // Konversi canvas ke format JPG
+        const image = canvas.toDataURL("image/jpeg", 0.9);
+        
+        // Buat elemen link unduhan
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = `rekap-shodaqoh-global.jpg`;
+        link.click();
+      });
     }
   </script>
 </body>
