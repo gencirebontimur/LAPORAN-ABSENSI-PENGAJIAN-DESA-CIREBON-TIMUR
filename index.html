@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekap Shodaqoh Global</title>
-  <!-- Library html2canvas untuk mengubah tampilan HTML menjadi gambar JPG -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.min.js"></script>
+  <title>Laporan Absensi Pengajian Desa Cirebon Timur</title>
+  
+  <!-- Library Pendukung -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
     * {
       box-sizing: border-box;
@@ -14,282 +17,543 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow-x: hidden;
-      background: #0d1b2a;
+    body {
+      background: #0f172a;
       color: #ffffff;
+      min-height: 100vh;
     }
 
-    /* Container Full Screen */
-    .fullscreen-container {
+    /* TEMA HIJAU - BIRU - UNGU */
+    .bg-theme {
+      background: linear-gradient(135deg, #059669 0%, #2563eb 50%, #7c3aed 100%);
+    }
+
+    /* HALAMAN 1: LANDING PAGE */
+    #page-1 {
       width: 100vw;
-      min-height: 100vh;
+      height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      padding: 2rem;
-      /* Gradien Kombinasi Hijau, Biru, dan Merah */
-      background: linear-gradient(135deg, #0b6b3a 0%, #1a3a5c 50%, #8b0000 100%);
-      background-size: cover;
-    }
-
-    .header {
       text-align: center;
+      padding: 2rem;
+    }
+
+    #page-1 h1 {
+      font-size: 3rem;
+      font-weight: 800;
       margin-bottom: 1.5rem;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
     }
 
-    .header h1 {
-      font-size: 2.5rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: #00ffcc;
-      text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
-    }
-
-    .header p {
+    .btn-next {
+      background: #ffffff;
+      color: #059669;
+      font-weight: bold;
+      padding: 1rem 2.5rem;
       font-size: 1.2rem;
-      color: #ff9999;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
     }
 
-    /* Card Shodaqoh Global */
-    .global-section {
-      width: 100%;
+    .btn-next:hover {
+      transform: translateY(-3px);
+      background: #f0fdf4;
+    }
+
+    /* HALAMAN 2: DASHBOARD UTAMA */
+    #page-2 {
+      display: none;
+      padding: 2rem;
       max-width: 1200px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
+      margin: 0 auto;
     }
 
     .card {
-      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
       padding: 1.5rem;
-      text-align: center;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-      backdrop-filter: blur(5px);
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 2rem;
     }
 
-    /* Warna Khas Tema */
-    .card-shodaqoh-1 {
-      background: rgba(11, 107, 58, 0.85); /* Hijau */
-      border-color: #00ff88;
-    }
-
-    .card-shodaqoh-2 {
-      background: rgba(26, 58, 92, 0.85); /* Biru */
-      border-color: #3399ff;
-    }
-
-    .card-shodaqoh-3 {
-      background: rgba(139, 0, 0, 0.85); /* Merah */
-      border-color: #ff4d4d;
-    }
-
-    .card h2 {
-      font-size: 1.5rem;
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-    }
-
-    .card .amount {
-      font-size: 2.2rem;
-      font-weight: bold;
-      margin: 1rem 0;
-    }
-
-    /* Form Input */
-    .input-group {
+    .tabs {
       display: flex;
-      gap: 0.5rem;
-      justify-content: center;
-    }
-
-    .input-group input {
-      width: 60%;
-      padding: 0.5rem;
-      border-radius: 5px;
-      border: none;
-      font-size: 1rem;
-      outline: none;
-    }
-
-    .input-group button {
-      padding: 0.5rem 1rem;
-      border: none;
-      border-radius: 5px;
-      background-color: #00ffcc;
-      color: #000;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .input-group button:hover {
-      background-color: #ffffff;
-    }
-
-    /* Total Akhir */
-    .total-box {
-      background: rgba(0, 0, 0, 0.6);
-      border: 2px solid #00ffcc;
-      padding: 1.5rem 3rem;
-      border-radius: 15px;
-      text-align: center;
+      gap: 1rem;
       margin-bottom: 1.5rem;
     }
 
-    .total-box h3 {
-      font-size: 1.5rem;
-      color: #ffffff;
-    }
-
-    .total-box .grand-total {
-      font-size: 3rem;
-      color: #00ffcc;
-      font-weight: bold;
-    }
-
-    /* Tombol Aksi */
-    .action-buttons {
-      display: flex;
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-
-    .btn-download {
-      background: #ff4d4d;
+    .tab-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
       color: white;
-      padding: 0.8rem 2rem;
       font-size: 1.1rem;
       font-weight: bold;
-      border: none;
-      border-radius: 30px;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
       transition: 0.3s;
     }
 
-    .btn-download:hover {
-      background: #cc0000;
-      transform: translateY(-2px);
+    .tab-btn.active {
+      background: linear-gradient(90deg, #059669, #2563eb);
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    select, input {
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #1e293b;
+      color: white;
+      font-size: 1rem;
+    }
+
+    /* TABEL MAPPING DATA */
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.1);
+      color: #38bdf8;
+    }
+
+    .summary-card {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1.5rem;
+      border-radius: 12px;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-box h4 {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .stat-box p {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #34d399;
+    }
+
+    /* TOMBOL EKSPOR */
+    .export-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .btn-export {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      transition: 0.2s;
+    }
+
+    .btn-pdf { background: #ef4444; }
+    .btn-word { background: #3b82f6; }
+    .btn-jpg { background: #10b981; }
+
+    .btn-export:hover { opacity: 0.9; transform: scale(1.02); }
+
+    /* LAYOUT UNTUK EXPORT DOKUMEN CLEAN */
+    #export-area {
+      background: #0f172a;
+      padding: 1.5rem;
+      border-radius: 12px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Area yang akan ditangkap dan didownload sebagai JPG -->
-  <div class="fullscreen-container" id="capture-area">
-    
-    <div class="header">
-      <h1>Rekap Shodaqoh Global</h1>
-      <p>Sistem Lemparan Langsung (Non-Kelompok)</p>
+  <!-- HALAMAN 1 -->
+  <div id="page-1" class="bg-theme">
+    <h1>Absensi Pengajian Desa Cirebon Timur</h1>
+    <button class="btn-next" onclick="goToPage2()">Klik Selanjutnya &rarr;</button>
+  </div>
+
+  <!-- HALAMAN 2 -->
+  <div id="page-2">
+    <div class="card bg-theme" style="text-align: center;">
+      <h2>Sistem Laporan Absensi & Shodaqoh</h2>
+      <p>Desa Cirebon Timur</p>
     </div>
 
-    <!-- 3 Kategori Shodaqoh Global -->
-    <div class="global-section">
-      
-      <!-- Shodaqoh 1 (Hijau) -->
-      <div class="card card-shodaqoh-1">
-        <h2>Shodaqoh 1</h2>
-        <div class="amount" id="display-s1">Rp 0</div>
-        <div class="input-group" data-html2canvas-ignore="true">
-          <input type="number" id="input-s1" placeholder="Masukkan Rp">
-          <button onclick="tambahNilai('s1')">Tambah</button>
+    <!-- PILIHAN JENIS PENGAJIAN -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchPengajian('desa')">Pengajian Desa</button>
+      <button class="tab-btn" onclick="switchPengajian('daerah')">Pengajian Daerah</button>
+    </div>
+
+    <!-- AREA CETAK LAPORAN -->
+    <div id="export-area">
+      <h3 id="report-title" style="margin-bottom: 1rem; color: #38bdf8; text-align: center;">
+        Laporan Absensi Pengajian Desa
+      </h3>
+
+      <!-- FILTER DROPDOWN -->
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pilih Bulan</label>
+            <select id="select-bulan" onchange="renderData()">
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober">Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Input/Edit Kelompok</label>
+            <select id="select-kelompok" onchange="loadFormKelompok()">
+              <option value="Sindang Laut">Sindang Laut</option>
+              <option value="Baitul Ihsan">Baitul Ihsan</option>
+              <option value="Cikulak">Cikulak</option>
+              <option value="Babakan">Babakan</option>
+              <option value="Bojong Negara">Bojong Negara</option>
+              <option value="Losari">Losari</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- FORM INPUT ABSENSI KELOMPOK -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Jumlah Laki-Laki</label>
+            <input type="number" id="input-lk" min="0" value="0" oninput="saveCurrentKelompok()">
+          </div>
+          <div class="form-group">
+            <label>Jumlah Perempuan</label>
+            <input type="number" id="input-pr" min="0" value="0" oninput="saveCurrentKelompok()">
+          </div>
+          <div class="form-group">
+            <label>Jumlah Izin</label>
+            <input type="number" id="input-izin" min="0" value="0" oninput="saveCurrentKelompok()">
+          </div>
         </div>
       </div>
 
-      <!-- Shodaqoh 2 (Biru) -->
-      <div class="card card-shodaqoh-2">
-        <h2>Shodaqoh 2</h2>
-        <div class="amount" id="display-s2">Rp 0</div>
-        <div class="input-group" data-html2canvas-ignore="true">
-          <input type="number" id="input-s2" placeholder="Masukkan Rp">
-          <button onclick="tambahNilai('s2')">Tambah</button>
+      <!-- TABEL DATA KELOMPOK -->
+      <div class="card table-container">
+        <h4>Data Kehadiran Per Kelompok</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Kelompok</th>
+              <th>Laki-Laki</th>
+              <th>Perempuan</th>
+              <th>Total</th>
+              <th>Izin</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <!-- Render via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SECTION SHODAQOH GLOBAL (LEMPARAN) -->
+      <div class="card">
+        <h4 style="color: #facc15; margin-bottom: 1rem;">Shodaqoh Global (Lemparan)</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Shodaqoh 1 (Rp)</label>
+            <input type="number" id="shodaqoh-1" min="0" value="0" oninput="saveShodaqoh()">
+          </div>
+          <div class="form-group">
+            <label>Shodaqoh 2 (Rp)</label>
+            <input type="number" id="shodaqoh-2" min="0" value="0" oninput="saveShodaqoh()">
+          </div>
+          <div class="form-group">
+            <label>Shodaqoh 3 (Rp)</label>
+            <input type="number" id="shodaqoh-3" min="0" value="0" oninput="saveShodaqoh()">
+          </div>
         </div>
       </div>
 
-      <!-- Shodaqoh 3 (Merah) -->
-      <div class="card card-shodaqoh-3">
-        <h2>Shodaqoh 3</h2>
-        <div class="amount" id="display-s3">Rp 0</div>
-        <div class="input-group" data-html2canvas-ignore="true">
-          <input type="number" id="input-s3" placeholder="Masukkan Rp">
-          <button onclick="tambahNilai('s3')">Tambah</button>
+      <!-- SUMMARY TOTAL AUTOMATIS -->
+      <div class="card">
+        <h4 style="margin-bottom: 1rem;">Total Akumulasi Global</h4>
+        <div class="summary-card">
+          <div class="stat-box">
+            <h4>Total Laki-Laki</h4>
+            <p id="total-lk">0</p>
+          </div>
+          <div class="stat-box">
+            <h4>Total Perempuan</h4>
+            <p id="total-pr">0</p>
+          </div>
+          <div class="stat-box">
+            <h4>Total Jemaah</h4>
+            <p id="total-jemaah">0</p>
+          </div>
+          <div class="stat-box">
+            <h4>Total Izin</h4>
+            <p id="total-izin">0</p>
+          </div>
+          <div class="stat-box" style="grid-column: span 2;">
+            <h4>Total Shodaqoh Global</h4>
+            <p id="total-shodaqoh" style="color: #facc15;">Rp 0</p>
+          </div>
         </div>
       </div>
-
     </div>
 
-    <!-- Total Keseluruhan -->
-    <div class="total-box">
-      <h3>TOTAL KESELURUHAN SHODAQOH</h3>
-      <div class="grand-total" id="display-total">Rp 0</div>
+    <!-- TOMBOL DOKUMEN EXPORT -->
+    <div class="export-btns">
+      <button class="btn-export btn-pdf" onclick="exportPDF()">Download PDF</button>
+      <button class="btn-export btn-word" onclick="exportWord()">Download Word</button>
+      <button class="btn-export btn-jpg" onclick="exportJPG()">Download JPG</button>
     </div>
-
-    <!-- Tombol Download JPG -->
-    <div class="action-buttons" data-html2canvas-ignore="true">
-      <button class="btn-download" onclick="downloadJPG()">Download Gambar (JPG)</button>
-    </div>
-
   </div>
 
   <script>
-    // Data Nominal Global
-    let totals = {
-      s1: 0,
-      s2: 0,
-      s3: 0
+    const kelompokList = ["Sindang Laut", "Baitul Ihsan", "Cikulak", "Babakan", "Bojong Negara", "Losari"];
+    let currentJenis = "desa";
+
+    // Struktur Data Default
+    let appData = JSON.parse(localStorage.getItem('absensiData')) || {
+      desa: {},
+      daerah: {}
     };
 
-    // Format mata uang Rupiah
-    function formatRupiah(angka) {
-      return 'Rp ' + angka.toLocaleString('id-ID');
-    }
-
-    // Fungsi menambah nilai shodaqoh
-    function tambahNilai(tipe) {
-      const input = document.getElementById(`input-${tipe}`);
-      const val = parseFloat(input.value);
-
-      if (!isNaN(val) && val > 0) {
-        totals[tipe] += val;
-        input.value = '';
-        updateDisplay();
-      }
-    }
-
-    // Perbarui tampilan di layar
-    function updateDisplay() {
-      document.getElementById('display-s1').innerText = formatRupiah(totals.s1);
-      document.getElementById('display-s2').innerText = formatRupiah(totals.s2);
-      document.getElementById('display-s3').innerText = formatRupiah(totals.s3);
-
-      const grandTotal = totals.s1 + totals.s2 + totals.s3;
-      document.getElementById('display-total').innerText = formatRupiah(grandTotal);
-    }
-
-    // Fungsi untuk mengunduh tampilan sebagai JPG
-    function downloadJPG() {
-      const captureArea = document.getElementById('capture-area');
-
-      html2canvas(captureArea, {
-        scale: 2, // Meningkatkan kualitas/resolusi gambar
-        useCORS: true
-      }).then(canvas => {
-        // Konversi canvas ke format JPG
-        const image = canvas.toDataURL("image/jpeg", 0.9);
+    function initData() {
+      ["desa", "daerah"].forEach(jenis => {
+        if (!appData[jenis]) appData[jenis] = {};
+        const bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
         
-        // Buat elemen link unduhan
+        bulanList.forEach(bln => {
+          if (!appData[jenis][bln]) {
+            appData[jenis][bln] = {
+              kelompok: {},
+              shodaqoh: { s1: 0, s2: 0, s3: 0 }
+            };
+            kelompokList.forEach(k => {
+              appData[jenis][bln].kelompok[k] = { lk: 0, pr: 0, izin: 0 };
+            });
+          }
+        });
+      });
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('absensiData', JSON.stringify(appData));
+    }
+
+    function goToPage2() {
+      document.getElementById('page-1').style.display = 'none';
+      document.getElementById('page-2').style.display = 'block';
+      renderData();
+    }
+
+    function switchPengajian(jenis) {
+      currentJenis = jenis;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('report-title').innerText = `Laporan Absensi Pengajian ${jenis.toUpperCase()}`;
+      renderData();
+    }
+
+    function saveCurrentKelompok() {
+      const bln = document.getElementById('select-bulan').value;
+      const kel = document.getElementById('select-kelompok').value;
+
+      const lk = parseInt(document.getElementById('input-lk').value) || 0;
+      const pr = parseInt(document.getElementById('input-pr').value) || 0;
+      const izin = parseInt(document.getElementById('input-izin').value) || 0;
+
+      appData[currentJenis][bln].kelompok[kel] = { lk, pr, izin };
+      saveToStorage();
+      renderData();
+    }
+
+    function saveShodaqoh() {
+      const bln = document.getElementById('select-bulan').value;
+      const s1 = parseFloat(document.getElementById('shodaqoh-1').value) || 0;
+      const s2 = parseFloat(document.getElementById('shodaqoh-2').value) || 0;
+      const s3 = parseFloat(document.getElementById('shodaqoh-3').value) || 0;
+
+      appData[currentJenis][bln].shodaqoh = { s1, s2, s3 };
+      saveToStorage();
+      renderData();
+    }
+
+    function loadFormKelompok() {
+      const bln = document.getElementById('select-bulan').value;
+      const kel = document.getElementById('select-kelompok').value;
+      const data = appData[currentJenis][bln].kelompok[kel];
+
+      document.getElementById('input-lk').value = data.lk;
+      document.getElementById('input-pr').value = data.pr;
+      document.getElementById('input-izin').value = data.izin;
+    }
+
+    function renderData() {
+      const bln = document.getElementById('select-bulan').value;
+      const currentMonthData = appData[currentJenis][bln];
+      
+      loadFormKelompok();
+
+      // Render Tabel
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+
+      let totalLk = 0, totalPr = 0, totalIzin = 0;
+
+      kelompokList.forEach(k => {
+        const d = currentMonthData.kelompok[k];
+        const sum = d.lk + d.pr;
+        
+        totalLk += d.lk;
+        totalPr += d.pr;
+        totalIzin += d.izin;
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${k}</strong></td>
+            <td>${d.lk}</td>
+            <td>${d.pr}</td>
+            <td><strong>${sum}</strong></td>
+            <td>${d.izin}</td>
+          </tr>
+        `;
+      });
+
+      // Render Shodaqoh Form Inputs
+      document.getElementById('shodaqoh-1').value = currentMonthData.shodaqoh.s1;
+      document.getElementById('shodaqoh-2').value = currentMonthData.shodaqoh.s2;
+      document.getElementById('shodaqoh-3').value = currentMonthData.shodaqoh.s3;
+
+      const totalShodaqoh = currentMonthData.shodaqoh.s1 + currentMonthData.shodaqoh.s2 + currentMonthData.shodaqoh.s3;
+
+      // Render Stat Summaries
+      document.getElementById('total-lk').innerText = totalLk;
+      document.getElementById('total-pr').innerText = totalPr;
+      document.getElementById('total-jemaah').innerText = totalLk + totalPr;
+      document.getElementById('total-izin').innerText = totalIzin;
+      document.getElementById('total-shodaqoh').innerText = 'Rp ' + totalShodaqoh.toLocaleString('id-ID');
+    }
+
+    // EXPORT PDF (Rapi & Tidak Terpotong)
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const element = document.getElementById('export-area');
+
+      html2canvas(element, { scale: 2 }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgWidth = 210; 
+        const pageHeight = 295; 
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft >= 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+        
+        const bulan = document.getElementById('select-bulan').value;
+        pdf.save(`Laporan_Absensi_${currentJenis}_${bulan}.pdf`);
+      });
+    }
+
+    // EXPORT JPG
+    function exportJPG() {
+      const element = document.getElementById('export-area');
+      html2canvas(element, { scale: 2 }).then(canvas => {
         const link = document.createElement('a');
-        link.href = image;
-        link.download = `rekap-shodaqoh-global.jpg`;
+        const bulan = document.getElementById('select-bulan').value;
+        link.download = `Laporan_Absensi_${currentJenis}_${bulan}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.9);
         link.click();
       });
     }
+
+    // EXPORT WORD (.doc)
+    function exportWord() {
+      const content = document.getElementById('export-area').innerHTML;
+      const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
+            "xmlns:w='urn:schemas-microsoft-com:office:word' "+
+            "xmlns='http://www.w3.org/TR/REC-html40'>"+
+            "<head><meta charset='utf-8'><title>Export Word</title></head><body>";
+      const footer = "</body></html>";
+      const sourceHTML = header + content + footer;
+
+      const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+      const fileDownload = document.createElement("a");
+      const bulan = document.getElementById('select-bulan').value;
+      
+      document.body.appendChild(fileDownload);
+      fileDownload.href = source;
+      fileDownload.download = `Laporan_Absensi_${currentJenis}_${bulan}.doc`;
+      fileDownload.click();
+      document.body.removeChild(fileDownload);
+    }
+
+    // Inisialisasi Pertama
+    initData();
   </script>
 </body>
 </html>
